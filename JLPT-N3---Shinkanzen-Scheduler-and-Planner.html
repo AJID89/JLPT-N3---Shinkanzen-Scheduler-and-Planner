@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600&display=swap" rel="stylesheet">
+<title>JLPT N3 Study Board</title>
+<meta name="claude:search" content="A kanban-style study tracker for JLPT N3 with one swimlane per Shin Kanzen Master book (Kanji, Vocabulary, Grammar, Reading, Listening). Drag lesson cards between Not started, In progress and Complete, add notes, search, and export or import progress. Includes a daily and weekly study planner that suggests the next lesson to do, plus a roadmap and pace tracker running to July. Similar to a Trello or agile board for language learning.">
+<style>
+:root{--bg:#fbf4f3;--panel:#fff;--ink:#3a3340;--muted:#8a7f8f;--line:#efe2e3;--lane:#f7ecee;--lane1:#fdf4e4;--lane2:#eaf5ee;--hd1:#fde8ee;--hd2:#fff3e6;--accent:#c8607f;--soft:#fce8ee;--green:#6aa889;--amber:#e0a458;--grey:#cdbcc8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2d2a36;--panel:#393543;--ink:#f3ecf1;--muted:#b9aebb;--line:#4c4757;--lane:#332f3c;--lane1:#403c3d;--lane2:#34423d;--hd1:#463a47;--hd2:#3f3b45;--accent:#f092ad;--soft:#4d3c49;--green:#93d1b2;--amber:#f0c17c;--grey:#6d6578}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(120deg,var(--hd1),var(--hd2));border-bottom:1px solid var(--line);padding:22px max(20px,calc((100% - 1400px)/2))}
+h1{font-size:25px;margin:0 0 2px;letter-spacing:-.5px}.sub{color:var(--muted);margin:0}
+main{max-width:1400px;margin:20px auto;padding:0 20px 50px}
+main,header{position:relative;z-index:1}header{overflow:hidden}
+body::before,body::after,header::after{font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","MS PMincho",serif;font-weight:600;line-height:1;pointer-events:none;user-select:none}
+:root{--k1:"火";--k2:"祭";--k3:"花火";--wm:#c9503a;--onacc:#fff}
+@media(prefers-color-scheme:dark){html:root[data-bg=fire]{--onacc:#2a1a24}}
+html:root[data-bg=night]{color-scheme:dark;--k1:"火";--k2:"祭";--k3:"花火";--wm:#ff7a5c;--onacc:#241410;--bg:#15141a;--panel:#1f1d26;--ink:#ece8f0;--muted:#a39daf;--line:#34303f;--lane:#1a1920;--lane1:#26212a;--lane2:#1d2622;--hd1:#2c1e20;--hd2:#1d1b24;--accent:#ff8a6b;--soft:#37262a;--green:#6fcf9f;--amber:#f0b45f;--grey:#5a5566}
+html:root[data-bg=indigo]{color-scheme:dark;--k1:"波";--k2:"海";--k3:"青海波";--wm:#7f9cff;--onacc:#12163a;--bg:#171a3a;--panel:#20244d;--ink:#eceefb;--muted:#a6abd6;--line:#343a72;--lane:#1b1f44;--lane1:#2b2b4e;--lane2:#1f3750;--hd1:#2b2f6b;--hd2:#1c2150;--accent:#8fa2ff;--soft:#2c3270;--green:#6fd0b0;--amber:#f2c070;--grey:#5b628f}
+html:root[data-bg=purple]{color-scheme:dark;--k1:"桜";--k2:"春";--k3:"花見";--wm:#d99bff;--onacc:#2a1240;--bg:#231638;--panel:#2f2050;--ink:#f4ecfb;--muted:#bba9d6;--line:#473370;--lane:#281a43;--lane1:#3b2850;--lane2:#26394f;--hd1:#4a2a78;--hd2:#2e1d52;--accent:#e8a2ff;--soft:#46306e;--green:#7fd6b4;--amber:#f4c27a;--grey:#6a5a8c}
+html:root[data-bg=ai]{color-scheme:dark;--k1:"藍";--k2:"夜";--k3:"藍染";--wm:#5f7cff;--onacc:#0b1030;--bg:#0f1530;--panel:#172044;--ink:#e8ecfa;--muted:#98a3cf;--line:#2a3566;--lane:#121a3a;--lane1:#1f2444;--lane2:#17304a;--hd1:#1f2a62;--hd2:#131a42;--accent:#6f8bff;--soft:#222d66;--green:#5fc9a8;--amber:#eebc6a;--grey:#4d5a8e}
+html:root[data-bg=wisteria]{color-scheme:dark;--k1:"藤";--k2:"花";--k3:"藤棚";--wm:#c9b2ff;--onacc:#271644;--bg:#332b4f;--panel:#40375f;--ink:#f6f1fc;--muted:#c4b8de;--line:#574a7d;--lane:#382f56;--lane1:#483f62;--lane2:#34475e;--hd1:#5a4a8a;--hd2:#3b3162;--accent:#c4a8ff;--soft:#54457f;--green:#86d9bb;--amber:#f5cb85;--grey:#7b6ea0}
+html:root[data-bg=plum]{color-scheme:dark;--k1:"梅";--k2:"紫";--k3:"梅見";--wm:#f08fc0;--onacc:#2e0f24;--bg:#1e1228;--panel:#2a1a38;--ink:#f7ebf4;--muted:#c3a6c0;--line:#4a2f55;--lane:#221430;--lane1:#36223f;--lane2:#22343e;--hd1:#4a2252;--hd2:#2a1636;--accent:#f08fc0;--soft:#44264f;--green:#78d3ae;--amber:#f3bb70;--grey:#6b4d78}
+html:root[data-bg=crimson]{color-scheme:dark;--k1:"紅";--k2:"炎";--k3:"紅葉";--wm:#ff6b78;--onacc:#2e0b10;--bg:#2a1216;--panel:#381a20;--ink:#fbeeee;--muted:#d0a9ab;--line:#5a2c33;--lane:#301318;--lane1:#432228;--lane2:#25342f;--hd1:#5a1f28;--hd2:#33161b;--accent:#ff7a85;--soft:#512a31;--green:#7fd6b0;--amber:#f4bf72;--grey:#7a4b53}
+html:root[data-bg=shu]{color-scheme:dark;--k1:"朱";--k2:"社";--k3:"鳥居";--wm:#ff8a60;--onacc:#34120a;--bg:#3a1f1a;--panel:#4a2a24;--ink:#fdf0ea;--muted:#d9b5a9;--line:#6b3f35;--lane:#402019;--lane1:#54332a;--lane2:#2f4038;--hd1:#7a3a2c;--hd2:#4a2620;--accent:#ff9a76;--soft:#633a2f;--green:#86d9b4;--amber:#f6c680;--grey:#8a5a4c}
+html:root[data-bg=forest]{color-scheme:dark;--k1:"学";--k2:"努";--k3:"合格";--wm:#7fd1a8;--onacc:#0f2a20;--bg:#12241f;--panel:#1b3029;--ink:#e8f3ee;--muted:#9fbdb0;--line:#2c4a40;--lane:#162b25;--lane1:#2d3226;--lane2:#1f3d33;--hd1:#1f4036;--hd2:#172d27;--accent:#7fd1a8;--soft:#24473b;--green:#8fdcb0;--amber:#efc274;--grey:#4f7266}
+
+
+body::before,body::after{content:var(--k1);position:fixed;z-index:0;color:var(--wm);opacity:.1;right:-2vw;bottom:-6vh;font-size:min(62vw,520px)}
+body::after{content:var(--k2);right:auto;bottom:auto;left:-3vw;top:16vh;font-size:min(28vw,220px);opacity:.07}
+header::after{content:var(--k3);position:absolute;right:max(20px,calc((100% - 1400px)/2));top:50%;transform:translateY(-50%);font-size:52px;letter-spacing:.12em;color:var(--wm);opacity:.22}
+@media(max-width:600px){header::after{font-size:34px;opacity:.12}}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+.grp{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,textarea,button{font:inherit;color:var(--ink)}
+.search{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 12px;min-width:220px}
+button{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 13px;font-weight:600;cursor:pointer}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.total{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:18px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.total b{font-size:22px}.pw{flex:1;min-width:160px;height:8px;background:var(--lane);border-radius:9px;overflow:hidden}.pw i{display:block;height:100%;background:var(--green);width:0;transition:width .2s}
+.row{background:var(--panel);border:1px solid var(--line);border-radius:16px;margin-bottom:16px;overflow:hidden}
+.rh{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;flex-wrap:wrap}
+.rh h2{font-size:17px;margin:0;flex:0 0 auto}.rh .meta{color:var(--muted);font-size:13px}.rh .pw{max-width:260px;margin-left:auto}
+.chev{transition:transform .15s;color:var(--muted)}.row.closed .chev{transform:rotate(-90deg)}.row.closed .lanes{display:none}
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 12px 12px}
+.lane{background:var(--lane);border-radius:12px;padding:10px;border-top:3px solid var(--grey);min-height:120px}
+.lane[data-s="1"]{border-top-color:var(--amber);background:var(--lane1)}.lane[data-s="2"]{border-top-color:var(--green);background:var(--lane2)}
+.lane.over{outline:2px dashed var(--accent);outline-offset:-2px}
+.lh{display:flex;justify-content:space-between;font-weight:700;font-size:13px;margin-bottom:8px}
+.cnt{font-size:12px;color:var(--muted);background:var(--panel);border-radius:20px;padding:1px 8px}
+.cards{display:grid;gap:8px;max-height:360px;overflow-y:auto;padding:1px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;cursor:grab}
+.card.drag{opacity:.4}.card h3{font-size:13.5px;line-height:1.35;margin:0 0 4px}
+.tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--accent);background:var(--soft);padding:2px 6px;border-radius:5px}
+.d{font-size:12px;color:var(--muted);margin:5px 0 6px}
+.cf{display:flex;gap:4px;align-items:center}.cf button{padding:3px 9px;font-size:12px;border-radius:7px}.cf .nt{border:0;background:none;color:var(--muted);margin-left:auto}
+.notes{display:none;margin-top:6px}.notes.open{display:block}
+.notes textarea{width:100%;min-height:60px;resize:vertical;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px;font-size:12px}
+.empty{border:1px dashed var(--line);border-radius:9px;padding:14px;text-align:center;color:var(--muted);font-size:12px}
+.io{display:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:16px}.io.open{display:block}
+.io textarea{width:100%;min-height:120px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;font:12px monospace}
+.io p{margin:0 0 8px;color:var(--muted);font-size:13px}
+footer{color:var(--muted);font-size:12px;margin-top:10px}
+.plan{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:18px}
+.plan h2{font-size:17px;margin:0 0 10px}.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+.tabs button{padding:6px 12px;font-size:13px;white-space:nowrap}.tabs button.on{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.dt{font-weight:700;margin-bottom:8px}.dt span{font-weight:400;color:var(--muted);font-size:13px;margin-left:8px}
+.blk{display:flex;gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:7px;background:var(--bg)}
+.blk.done{opacity:.55}.blk.done .bt{text-decoration:line-through}.blk input{width:18px;height:18px;accent-color:var(--accent)}
+.blk button{padding:4px 10px;font-size:12px;white-space:nowrap}
+.mn{font-size:12px;font-weight:700;color:var(--muted);min-width:44px}.bt{flex:1;min-width:0}
+.bs{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}.bt small{display:block;color:var(--muted);font-size:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}.chip{font-size:12px;border:1px solid var(--line);border-radius:20px;padding:3px 10px;background:var(--bg)}
+.phint{font-size:12px;color:var(--muted);margin:6px 0 0}
+.rm summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:8px}.rm table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.rm td{padding:5px 8px;border-top:1px solid var(--line)}.rm tr.now td{background:var(--soft);font-weight:600}
+@media(max-width:850px){.lanes{grid-template-columns:1fr}.cards{max-height:280px}.rh .pw{max-width:none;margin-left:0;flex-basis:100%}}
+</style>
+</head>
+<body>
+<header><h1>JLPT N3 · Study Board</h1><p class="sub">Shin Kanzen Master · drag lessons across lanes as you progress</p></header>
+<main>
+<div class="bar">
+<div class="grp"><input class="search" id="search" type="search" placeholder="Search all lessons…" aria-label="Search lessons"><button id="collapse">Collapse all</button><select id="bgsel" class="search" style="min-width:0" aria-label="Backdrop"><option value="fire">火 Light · Fire festival</option><option value="night">夜 Midnight black</option><option value="indigo">波 Indigo night</option><option value="ai">藍 Deep indigo ink</option><option value="purple">桜 Purple dusk</option><option value="wisteria">藤 Wisteria</option><option value="plum">梅 Plum night</option><option value="crimson">紅 Crimson dusk</option><option value="shu">朱 Vermilion torii</option><option value="forest">学 Deep forest</option></select></div>
+<div class="grp"><button id="export">Export</button><button id="import">Import</button><button id="reset">Reset board</button></div>
+</div>
+<div class="io" id="io"><p id="iop"></p><textarea id="iot" spellcheck="false"></textarea><div class="grp" style="margin-top:8px"><button class="pri" id="load">Load this progress</button><button id="file">Choose .json file…</button><button id="close">Close</button><input type="file" id="ff" accept="application/json" hidden></div></div>
+<section class="plan"><h2>Study planner</h2><div class="tabs" id="tabs"></div><div id="pday"></div><div class="chips" id="pace"></div><details class="rm"><summary>Roadmap · December to July</summary><div id="rmap"></div></details><p class="phint">Each subject shows your next open lesson (in-progress ones first). Ticking a session starts that lesson; press “Lesson complete” when you finish it and the plan moves on.</p></section>
+<div class="total"><div><b id="tdone">0</b> / <span id="ttotal">0</span> lessons complete</div><div class="pw"><i id="tbar"></i></div><div class="meta" id="tdoing" style="color:var(--muted);font-size:13px"></div></div>
+<section id="board"></section>
+<footer>Progress is saved in this browser. Use Export to back it up or move it to another device.</footer>
+</main>
+<script>
+const data = {
+kanji:{title:"Kanji",items:[
+["Part 1 · Single-character words","Unit 1 — Nouns","Kun'yomi vocabulary: nouns"],
+["Part 1 · Single-character words","Unit 2 — Verbs 1","Kun'yomi vocabulary: verbs"],
+["Part 1 · Single-character words","Unit 3 — Verbs 2","Kun'yomi vocabulary: verbs"],
+["Part 1 · Single-character words","Unit 4 — Adjectives and special readings","Adjectives and special readings"],
+["Review","Review Test 1","Review Part 1"],
+["Part 2 · Compound words","Unit 5 — On'yomi","Compound words and On'yomi"],
+["Part 2 · Compound words","Unit 6 — On'yomi and Kun'yomi","Compare readings"],
+["Review","Review Test 2","Review Part 2"],
+["Part 3 · Situational context","Unit 7 — Politics, Economy, Society 1","Kanji in context"],
+["Part 3 · Situational context","Unit 8 — Politics, Economy, Society 2","Kanji in context"],
+["Part 3 · Situational context","Unit 9 — Politics, Economy, Society 3","Kanji in context"],
+["Review","Review Test 3","Review Units 7–9"],
+["Part 3 · Situational context","Unit 10 — Education and Culture 1","Kanji in context"],
+["Part 3 · Situational context","Unit 11 — Education and Culture 2","Kanji in context"],
+["Part 3 · Situational context","Unit 12 — Daily Life 1","Kanji in context"],
+["Part 3 · Situational context","Unit 13 — Daily Life 2","Kanji in context"],
+["Part 3 · Situational context","Unit 14 — Daily Life 3","Kanji in context"],
+["Review","Review Test 4","Review Units 10–14"],
+["Part 3 · Situational context","Unit 15 — Transportation and Travel 1","Kanji in context"],
+["Part 3 · Situational context","Unit 16 — Transportation and Travel 2","Kanji in context"],
+["Review","Review Test 5","Review Units 15–16"],
+["Part 4 · Both readings","Unit 17 — New On'yomi verbs","Readings and vocabulary"],
+["Part 4 · Both readings","Unit 18 — New On'yomi nouns and adjectives","Readings and vocabulary"],
+["Review","Review Test 6","Review Units 17–18"],
+["Part 4 · Both readings","Unit 19 — New kanji with both readings: verbs","Readings and vocabulary"],
+["Part 4 · Both readings","Unit 20 — New kanji with both readings: nouns and adjectives","Readings and vocabulary"],
+["Review","Review Test 7","Review Units 19–20"],
+["Part 5 · Multiple readings","Unit 21 — Multiple Kun'yomi","Multiple readings"],
+["Part 5 · Multiple readings","Unit 22 — Second On'yomi","Multiple readings"],
+["Part 5 · Multiple readings","Unit 23 — Two On'yomi readings","Multiple readings"],
+["Part 5 · Multiple readings","Unit 24 — Three or more readings 1","Multiple readings"],
+["Part 5 · Multiple readings","Unit 25 — Three or more readings 2","Multiple readings"],
+["Practice test","Practice Test 1","Full practice test"],
+["Practice test","Practice Test 2","Full practice test"]
+]},
+vocab:{title:"Vocabulary",items:[
+["Part 1 · Topics","Lesson 1 — Family, friends and personality","Topic vocabulary"],
+["Part 1 · Topics","Lesson 2 — Socializing and feelings","Topic vocabulary"],
+["Part 1 · Topics","Lesson 3 — Everyday routines","Topic vocabulary"],
+["Part 1 · Topics","Lesson 4 — Diet and food","Topic vocabulary"],
+["Part 1 · Topics","Lesson 5 — Home and housing","Topic vocabulary"],
+["Review","Review 1–5","Consolidate topic vocabulary"],
+["Part 1 · Topics","Lesson 6 — Beauty and health","Topic vocabulary"],
+["Part 1 · Topics","Lesson 7 — Illness and injury","Topic vocabulary"],
+["Part 1 · Topics","Lesson 8 — Sports and arts","Topic vocabulary"],
+["Part 1 · Topics","Lesson 9 — Fashion","Topic vocabulary"],
+["Part 1 · Topics","Lesson 10 — Travel","Topic vocabulary"],
+["Review","Review 6–10","Consolidate topic vocabulary"],
+["Part 1 · Topics","Lesson 11 — School life","Topic vocabulary"],
+["Part 1 · Topics","Lesson 12 — University life","Topic vocabulary"],
+["Part 1 · Topics","Lesson 13 — Business and jobs","Topic vocabulary"],
+["Part 1 · Topics","Lesson 14 — Computers, mail and telephone","Topic vocabulary"],
+["Review","Review 11–14","Consolidate topic vocabulary"],
+["Part 1 · Topics","Lesson 15 — Incidents and accidents","Topic vocabulary"],
+["Part 1 · Topics","Lesson 16 — Politics and economy","Topic vocabulary"],
+["Part 1 · Topics","Lesson 17 — Events and religion","Topic vocabulary"],
+["Part 1 · Topics","Lesson 18 — Seasons, weather and geography","Topic vocabulary"],
+["Part 1 · Topics","Lesson 19 — Plants and animals","Topic vocabulary"],
+["Review","Review 15–19","Consolidate topic vocabulary"],
+["Part 1 · Topics","Lesson 20 — Numbers and quantities","Topic vocabulary"],
+["Part 1 · Topics","Lesson 21 — Time","Topic vocabulary"],
+["Review","Review 20–21","Consolidate topic vocabulary"],
+["Part 2 · Word characteristics","Lesson 1 — Wago verbs","Word type and usage"],
+["Part 2 · Word characteristics","Lesson 2 — Kango verbs","Word type and usage"],
+["Part 2 · Word characteristics","Lesson 3 — Adjectives","Word type and usage"],
+["Part 2 · Word characteristics","Lesson 4 — Adverbs","Word type and usage"],
+["Part 2 · Word characteristics","Lesson 5 — Onomatopoeia","Word type and usage"],
+["Part 2 · Word characteristics","Lesson 6 — Easily confused Kango","Word distinctions"],
+["Part 2 · Word characteristics","Lesson 7 — Synonyms and paraphrasing","Meaning and nuance"],
+["Part 2 · Word characteristics","Lesson 8 — Word formation","Prefixes and suffixes"],
+["Mock test","Mock Test 1","Full practice test"],
+["Mock test","Mock Test 2","Full practice test"]
+]},
+grammar:{title:"Grammar",items:[
+["Part 1 · Sentence Grammar 1","Lesson 1 — Time","Grammar patterns"],
+["Part 1 · Sentence Grammar 1","Lesson 2 — Correlation and relationship","Grammar patterns"],
+["Part 1 · Sentence Grammar 1","Lesson 3 — Comparison and degree","Grammar patterns"],
+["Part 1 · Sentence Grammar 1","Lesson 4 — Contrast","Grammar patterns"],
+["Part 1 · Sentence Grammar 1","Lesson 5 — Cause and reason","Grammar patterns"],
+["Part 1 · Sentence Grammar 1","Lesson 6 — Conditionals","Grammar patterns"],
+["Part 1 · Sentence Grammar 1","Lesson 7 — Hearsay and quotation","Grammar patterns"],
+["Part 1 · Sentence Grammar 1","Lesson 8 — Negation and qualification","Grammar patterns"],
+["Part 1 · Sentence Grammar 1","Lesson 9 — Desire and hope","Grammar patterns"],
+["Part 1 · Sentence Grammar 1","Lesson 10 — Advice, command and obligation","Grammar patterns"],
+["Part 1 · Sentence Grammar 1","Lesson 11 — Intention and effort","Grammar patterns"],
+["Part 1 · Sentence Grammar 1","Lesson 12 — Honorifics","Grammar patterns"],
+["Grammar form summaries","A — Multi-function particles","Reference and consolidation"],
+["Grammar form summaries","B — Compound particles","Reference and consolidation"],
+["Grammar form summaries","C — こと and の","Reference and consolidation"],
+["Grammar form summaries","D — よう","Reference and consolidation"],
+["Grammar form summaries","E — わけ","Reference and consolidation"],
+["Grammar form summaries","F — ばかり","Reference and consolidation"],
+["Grammar form summaries","G — する and なる","Reference and consolidation"],
+["Grammar form summaries","H — Special たら・ば・と・なら","Reference and consolidation"],
+["Grammar form summaries","I — Adverbs requiring particular endings","Reference and consolidation"],
+["Grammar form summaries","J — らしい vs ようだ／みたいだ","Reference and consolidation"],
+["Part 2 · Sentence Grammar 2","Lesson 1 — Quotation","Word ordering"],
+["Part 2 · Sentence Grammar 2","Lesson 2 — Noun modification","Word ordering"],
+["Part 2 · Sentence Grammar 2","Lesson 3 — という and といった","Word ordering"],
+["Part 2 · Sentence Grammar 2","Lesson 4 — Fixed patterns","Word ordering"],
+["Part 3 · Text Grammar","Lesson 1 — Matching sentence beginnings and endings","Text-level grammar"],
+["Part 3 · Text Grammar","Lesson 2 — Tense and ている","Text-level grammar"],
+["Part 3 · Text Grammar","Lesson 3 — Transitive and intransitive verbs","Text-level grammar"],
+["Part 3 · Text Grammar","Lesson 4 — てくる and ていく","Text-level grammar"],
+["Part 3 · Text Grammar","Lesson 5 — Passive, causative and causative-passive","Text-level grammar"],
+["Part 3 · Text Grammar","Lesson 6 — てあげる・てもらう・てくれる","Text-level grammar"],
+["Part 3 · Text Grammar","Lesson 7 — Demonstratives こ・そ・あ","Text-level grammar"],
+["Part 3 · Text Grammar","Lesson 8 — は and が","Text-level grammar"],
+["Part 3 · Text Grammar","Lesson 9 — Conjunctions","Text-level grammar"],
+["Part 3 · Text Grammar","Lesson 10 — Register consistency","Text-level grammar"],
+["Mock test","Mock Test 1","Full practice test"],
+["Mock test","Mock Test 2","Full practice test"]
+]},
+dokkai:{title:"Reading · Dokkai",items:[
+["Part 1 · Foundations","Written language — Writing styles","Recognize written-language conventions"],
+["Part 1 · Foundations","Written language — Sino-Japanese and native words","Vocabulary and register"],
+["Part 1 · Foundations","Written language — Particle-like expressions","Grammar in context"],
+["Part 1 · Foundations","Written language — Grammar pattern combinations","Grammar in context"],
+["Part 1 · Foundations","Reading speed — Grasp the topic","Reading strategy"],
+["Part 1 · Foundations","Reading speed — Identify subject and object","Sentence structure"],
+["Part 1 · Foundations","Reading speed — Understand long sentences","Sentence structure"],
+["Part 1 · Foundations","Reading speed — Guess unknown words","Context clues"],
+["Part 1 · Foundations","Reading speed — Predict content 1 and 2","Prediction strategy"],
+["Part 1 · Foundations","Reading speed — Demonstratives","Track references"],
+["Part 1 · Foundations","Reading speed — Text structure","Organization and flow"],
+["Part 1 · Foundations","Reading speed — Author's feelings","Tone and intent"],
+["Part 2 · Text types","Private emails","Text-type practice"],
+["Part 2 · Text types","Letters","Text-type practice"],
+["Part 2 · Text types","Memos","Text-type practice"],
+["Part 2 · Text types","Instructions","Text-type practice"],
+["Part 2 · Text types","Opinion pieces","Text-type practice"],
+["Part 2 · Text types","Explanatory texts","Text-type practice"],
+["Part 2 · Text types","Essays","Text-type practice"],
+["Part 3 · Information retrieval","Product advertisements","Find key information"],
+["Part 3 · Information retrieval","Recruitment advertisements","Find key information"],
+["Part 3 · Information retrieval","Pamphlets","Find key information"],
+["Part 3 · Information retrieval","Notices 1","Find key information"],
+["Part 3 · Information retrieval","Notices 2","Find key information"],
+["Part 3 · Information retrieval","Medication instructions","Find key information"],
+["Part 3 · Information retrieval","Graphs","Interpret data"],
+["Part 3 · Information retrieval","Business emails","Find key information"],
+["Part 4 · Exam practice","Short passages","Timed exam practice"],
+["Part 4 · Exam practice","Medium passages","Timed exam practice"],
+["Part 4 · Exam practice","Long passages","Timed exam practice"],
+["Part 4 · Exam practice","Information retrieval","Timed exam practice"],
+["Mock test","Mock Test","Full practice test"]
+]},
+choukai:{title:"Listening · Choukai",items:[
+["Introduction","Question types and task orientation","Understand what each question asks"],
+["Section I · Sound","Easily confused sounds","Sound discrimination"],
+["Section I · Sound","Pitch and intonation","Listen for pitch"],
+["Section I · Sound","Similar numbers","Number recognition"],
+["Section I · Sound","Sound changes and contractions","Natural spoken forms"],
+["Section I · Sound","Pitch and vowel/consonant length","Sound discrimination"],
+["Section II · Verbal expressions","Situational descriptions","Identify context"],
+["Section II · Verbal expressions","Permission and requests — expressions","Common expressions"],
+["Section II · Verbal expressions","Permission and requests — verbs","Verb usage"],
+["Section II · Verbal expressions","Reporting problems and offering help","Functional expressions"],
+["Section II · Verbal expressions","Greetings and review","Common expressions"],
+["Section III · Quick response","Who performs the action — honorifics","Speaker and action"],
+["Section III · Quick response","Confusable expressions","Meaning in context"],
+["Section III · Quick response","Conversational expressions and common phrases","Natural responses"],
+["Section III · Quick response","Set responses and indirect replies","Quick-response practice"],
+["Section IV · Task-based","What needs to be done?","Identify the task"],
+["Section IV · Task-based","What should be done first?","Sequence and priority"],
+["Section V · Key point","Words matching answer choices","Listen for key words"],
+["Section V · Key point","Affirmative and negative intent","Identify intent"],
+["Section V · Key point","Additional and follow-up information","Track added details"],
+["Section VI · General outline","Topic and main point","Global understanding"],
+["Section VI · General outline","Introductory and prefacing phrases","Discourse cues"],
+["Section VI · General outline","Discourse patterns, opinions and arguments","Follow the speaker's reasoning"],
+["Mock test","Mock Test","Full practice test"]
+]}
+};
+
+const statuses=["Not started","In progress","Complete"];
+const storageKey="jlptN3StudyBoard_v1";
+const names={kanji:"Kanji",vocab:"Vocabulary",grammar:"Grammar",dokkai:"Reading · Dokkai",choukai:"Listening · Choukai"};
+let progress={},closed={},openNotes=new Set(),drag=null,resetArmed=false;
+try{progress=JSON.parse(localStorage.getItem(storageKey)||"{}")}catch(e){progress={}}
+try{closed=JSON.parse(localStorage.getItem(storageKey+"_closed")||"{}")}catch(e){closed={}}
+const $=s=>document.querySelector(s),key=(b,i)=>b+"_"+i;
+function save(){try{localStorage.setItem(storageKey,JSON.stringify(progress))}catch(e){}}
+function saveClosed(){try{localStorage.setItem(storageKey+"_closed",JSON.stringify(closed))}catch(e){}}
+const stOf=(b,i)=>Math.max(0,statuses.indexOf((progress[key(b,i)]||{}).status));
+function move(b,i,s){const k=key(b,i);progress[k]={...progress[k],status:statuses[s]};save();render()}
+function render(){
+ const q=$("#search").value.trim().toLowerCase(),board=$("#board");
+ const sc={};board.querySelectorAll(".cards").forEach(c=>sc[c.dataset.k]=c.scrollTop);
+ board.innerHTML="";let T=0,D=0,P=0;
+ Object.keys(data).forEach(id=>{
+  const items=data[id].items,b=[[],[],[]];
+  items.forEach((it,i)=>{const s=stOf(id,i);b[s].push(i)});
+  T+=items.length;D+=b[2].length;P+=b[1].length;
+  const row=document.createElement("div");row.className="row"+(closed[id]?" closed":"");
+  const h=document.createElement("div");h.className="rh";
+  h.innerHTML=`<span class="chev">▾</span><h2>${names[id]||data[id].title}</h2><span class="meta">${b[2].length}/${items.length} complete · ${b[1].length} in progress</span><div class="pw"><i style="width:${items.length?b[2].length/items.length*100:0}%"></i></div>`;
+  h.onclick=()=>{closed[id]=!closed[id];saveClosed();row.classList.toggle("closed")};
+  const lanes=document.createElement("div");lanes.className="lanes";
+  b.forEach((list,s)=>{
+   const lane=document.createElement("div");lane.className="lane";lane.dataset.s=s;
+   const shown=list.filter(i=>!q||items[i].join(" ").toLowerCase().includes(q));
+   lane.innerHTML=`<div class="lh"><span>${statuses[s]}</span><span class="cnt">${q?shown.length+" / ":""}${list.length}</span></div>`;
+   const cards=document.createElement("div");cards.className="cards";cards.dataset.k=id+s;
+   lane.ondragover=e=>{if(drag&&drag.b===id){e.preventDefault();lane.classList.add("over")}};
+   lane.ondragleave=e=>{if(!lane.contains(e.relatedTarget))lane.classList.remove("over")};
+   lane.ondrop=e=>{e.preventDefault();lane.classList.remove("over");if(drag&&drag.b===id&&stOf(id,drag.i)!==s)move(id,drag.i,s)};
+   if(!shown.length){const em=document.createElement("div");em.className="empty";em.textContent=q?"No matches":"Drop lessons here";cards.appendChild(em)}
+   shown.forEach(i=>{
+    const it=items[i],k=key(id,i),sv=progress[k]||{};
+    const c=document.createElement("article");c.className="card";c.draggable=true;
+    c.ondragstart=e=>{drag={b:id,i};c.classList.add("drag");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",k)}catch(x){}};
+    c.ondragend=()=>{drag=null;c.classList.remove("drag");document.querySelectorAll(".over").forEach(n=>n.classList.remove("over"))};
+    c.innerHTML=`<h3></h3><span class="tag"></span><p class="d"></p>`;
+    c.querySelector("h3").textContent=it[1];c.querySelector(".tag").textContent=it[0];c.querySelector(".d").textContent=it[2];
+    const f=document.createElement("div");f.className="cf";
+    if(s>0){const l=document.createElement("button");l.textContent="◀";l.title="Move to "+statuses[s-1];l.onclick=()=>move(id,i,s-1);f.appendChild(l)}
+    if(s<2){const r=document.createElement("button");r.textContent="▶";r.title="Move to "+statuses[s+1];r.onclick=()=>move(id,i,s+1);f.appendChild(r)}
+    const nt=document.createElement("button");nt.className="nt";nt.textContent=sv.notes?"Notes •":"＋ Notes";
+    const nb=document.createElement("div");nb.className="notes"+(openNotes.has(k)?" open":"");
+    const ta=document.createElement("textarea");ta.placeholder="Tricky points, words to revisit…";ta.value=sv.notes||"";
+    ta.oninput=()=>{progress[k]={...progress[k],status:statuses[stOf(id,i)],notes:ta.value};save();nt.textContent=ta.value?"Notes •":"＋ Notes"};
+    nt.onclick=()=>{nb.classList.toggle("open");nb.classList.contains("open")?openNotes.add(k):openNotes.delete(k)};
+    nb.appendChild(ta);f.appendChild(nt);c.append(f,nb);cards.appendChild(c);
+   });
+   lane.appendChild(cards);lanes.appendChild(lane);
+  });
+  row.append(h,lanes);board.appendChild(row);
+ });
+ board.querySelectorAll(".cards").forEach(c=>{if(sc[c.dataset.k])c.scrollTop=sc[c.dataset.k]});
+ $("#ttotal").textContent=T;$("#tdone").textContent=D;$("#tdoing").textContent=P+" in progress";$("#tbar").style.width=(T?D/T*100:0)+"%";
+}
+$("#search").oninput=render;
+$("#collapse").onclick=()=>{const all=Object.keys(data).every(k=>closed[k]);Object.keys(data).forEach(k=>closed[k]=!all);saveClosed();$("#collapse").textContent=all?"Collapse all":"Expand all";render()};
+function io(msg,txt,canLoad){$("#iop").textContent=msg;$("#iot").value=txt;$("#load").style.display=canLoad?"":"none";$("#file").style.display=canLoad?"":"none";$("#io").classList.add("open");$("#iot").focus();if(!canLoad)$("#iot").select()}
+$("#export").onclick=()=>io("Copy this text and save it somewhere safe. Paste it into Import to restore.",JSON.stringify({version:1,progress,plan:ticks}),false);
+$("#import").onclick=()=>io("Paste a previously exported progress text below (or choose the .json file), then load it.","",true);
+$("#close").onclick=()=>$("#io").classList.remove("open");
+function loadText(t){try{const o=JSON.parse(t);if(!o.progress||typeof o.progress!=="object")throw 0;progress=o.progress;if(o.plan&&typeof o.plan==="object"){ticks=o.plan;saveTicks()}save();render();$("#iop").textContent="Progress imported ✓"}catch(e){$("#iop").textContent="That doesn’t look like a valid JLPT N3 progress export."}}
+$("#load").onclick=()=>loadText($("#iot").value);
+$("#file").onclick=()=>$("#ff").click();
+$("#ff").onchange=async e=>{const f=e.target.files[0];if(f)loadText(await f.text());e.target.value=""};
+$("#reset").onclick=()=>{const b=$("#reset");if(!resetArmed){resetArmed=true;b.textContent="Click again to erase all";setTimeout(()=>{resetArmed=false;b.textContent="Reset board"},4000)}else{resetArmed=false;progress={};save();render();b.textContent="Reset board"}};
+/* ---------- Planner ---------- */
+const M=(y,m,d)=>new Date(y,m-1,d),D0=M(2026,12,14);
+const ND={kanji:M(2027,4,24),vocab:M(2027,4,30),grammar:M(2027,5,8),dokkai:M(2027,4,17),choukai:M(2027,4,10)};
+const isMock=it=>/^(Mock test|Practice test)$/.test(it[0]),lessons=id=>data[id].items.filter(it=>!isMock(it)).length;
+function expd(id,t){return lessons(id)*Math.min(1,Math.max(0,(t-D0)/(ND[id]-D0)))}
+const L=(m,b,r)=>({m,b,r}),X=(m,t)=>({m,t});
+const wk={1:[L(35,"kanji"),L(30,"vocab")],2:[L(35,"grammar"),L(25,"choukai")],3:[L(35,"kanji"),L(30,"dokkai")],4:[L(30,"vocab"),L(35,"grammar")],5:[L(30,"dokkai"),L(25,"choukai")]};
+
+function planFor(d){const w=d.getDay();
+ if(w==0){const r=[X(15,"Optional: relaxed reading or a Bon-Bon Academy story")];if(d.getFullYear()==2026&&d.getMonth()==11&&d.getDate()==13)r.unshift(L(15,"kanji"));return r}
+ if(w==6){let best="kanji",bd=1e9;const n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate());Object.keys(data).forEach(id=>{const dn=data[id].items.filter((it,i)=>!isMock(it)&&stOf(id,i)==2).length,df=dn-expd(id,t0);if(df<bd){bd=df;best=id}});return[X(0,"Catch-up day — one lesson from whichever subject is furthest behind"),L(45,best)]}
+ return wk[w]}
+const nextL=id=>{let a=-1,b=-1,c=-1;data[id].items.forEach((it,i)=>{const s=stOf(id,i);if(s==1&&a<0)a=i;if(s==0){if(!isMock(it)&&b<0)b=i;if(c<0)c=i}});return a>=0?a:b>=0?b:c};
+const lastDone=id=>{let r=-1;data[id].items.forEach((_,i)=>{if(stOf(id,i)==2)r=i});return r};
+const SB={kanji:"Kanji",vocab:"Vocabulary",grammar:"Grammar",dokkai:"Reading",choukai:"Listening"},SC={kanji:"#e0645a",vocab:"#d6a024",grammar:"#4a8fe0",dokkai:"#8a6bd1",choukai:"#2fa58a"};
+const DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],iso=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+const RM=[["Dec 14 – Jan","Two lessons a week per subject; build the habit"],["Feb","Hold the pace; Saturday absorbs any overflow"],["Mar","Midway check: each subject roughly 60% done"],["Apr","Finish lessons (listening mid-Apr, reading 17 Apr, kanji 24 Apr, vocab 30 Apr)"],["May","Finish grammar by 8 May, then Shin Kanzen mocks and weak areas"],["Jun","Timed mocks and targeted practice"],["Jul","Final revision and exam"]];
+let ticks={},selDay=0;try{ticks=JSON.parse(localStorage.getItem(storageKey+"_plan")||"{}")}catch(e){}
+function saveTicks(){try{localStorage.setItem(storageKey+"_plan",JSON.stringify(ticks))}catch(e){}}
+function renderPlan(){
+ const n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()),days=[...Array(7)].map((_,i)=>new Date(n.getFullYear(),n.getMonth(),n.getDate()+i)),d=days[selDay],pl=planFor(d);
+ const tabs=$("#tabs");tabs.innerHTML="";
+ days.forEach((x,i)=>{const b=document.createElement("button");b.textContent=(i?DN[x.getDay()]:"Today")+" "+x.getDate();b.className=i==selDay?"on":"";b.onclick=()=>{selDay=i;renderPlan()};tabs.appendChild(b)});
+ const mins=pl.reduce((a,b)=>a+b.m,0),box=$("#pday");
+ box.innerHTML=`<div class="dt">${d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}<span>${mins?mins+" min":"flexible"}</span></div>`;
+ pl.forEach((b,j)=>{
+  const k=iso(d)+"_"+j,el=document.createElement("div");el.className="blk"+(ticks[k]?" done":"");
+  let i=-1,t=b.t||"",s="",sub="";
+  if(b.b){const it=data[b.b].items;s=SB[b.b];
+   if(b.r){i=lastDone(b.b);t=i>=0?"Revise: "+it[i][1]:"Revise what you’ve covered so far"}
+   else{i=nextL(b.b);t=i>=0?it[i][1]:"All done here — redo a past test under time and review your mistakes";if(i>=0)sub=it[i][0]}}
+  el.innerHTML=`${b.m?'<input type="checkbox">':""}<span class="mn">${b.m?b.m+" min":""}</span><div class="bt">${s?`<span class="bs" style="color:${SC[b.b]}">${s}</span>`:""}<div>${t}</div>${sub?`<small>${sub}</small>`:""}</div>`;
+  const cb=el.querySelector("input");
+  if(cb){cb.checked=!!ticks[k];cb.onchange=()=>{if(cb.checked)ticks[k]=1;else delete ticks[k];saveTicks();if(cb.checked&&b.b&&!b.r&&i>=0&&stOf(b.b,i)==0)move(b.b,i,1);else renderPlan()}}
+  if(b.b&&!b.r&&i>=0){const c=document.createElement("button");c.textContent="Lesson complete ✓";c.onclick=()=>move(b.b,i,2);el.appendChild(c)}
+  box.appendChild(el)});
+ $("#pace").innerHTML=Object.keys(data).map(id=>{const tot=lessons(id),dn=data[id].items.filter((it,i)=>!isMock(it)&&stOf(id,i)==2).length;let st="starts 14 Dec";if(t0>=D0){const df=dn-Math.round(expd(id,t0));st=dn>=tot?"first pass done ✓":df>=1?"ahead":df<=-2?"behind":"on track"}return`<span class="chip"><b style="color:${SC[id]}">●</b> ${SB[id]} ${dn}/${tot} · ${st} · due ${ND[id].toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</span>`}).join("");
+ const mi=t0<M(2027,2,1)?0:t0.getFullYear()==2027?Math.min(6,t0.getMonth()):6;
+ $("#rmap").innerHTML="<table>"+RM.map((r,i)=>`<tr class="${i==mi?"now":""}"><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")+"</table>";
+}
+const _r=render;render=function(){_r();renderPlan()};
+const bgs=$("#bgsel");let bg="fire";try{bg=localStorage.getItem(storageKey+"_bg")||"fire"}catch(e){}
+function setBg(v){if(![...bgs.options].some(o=>o.value==v))v="fire";document.documentElement.dataset.bg=v;bgs.value=v}
+bgs.onchange=()=>{setBg(bgs.value);try{localStorage.setItem(storageKey+"_bg",bgs.value)}catch(e){}};setBg(bg);
+render();
+</script>
+</body>
+</html>
