@@ -76,11 +76,23 @@ footer{color:var(--muted);font-size:12px;margin-top:10px}
 .phint{font-size:12px;color:var(--muted);margin:6px 0 0}
 .rm summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:8px}.rm table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.rm td{padding:5px 8px;border-top:1px solid var(--line)}.rm tr.now td{background:var(--soft);font-weight:600}
 @media(max-width:850px){.lanes{grid-template-columns:1fr}.cards{max-height:280px}.rh .pw{max-width:none;margin-left:0;flex-basis:100%}}
+
+/* Supabase account and sync status */
+#authGate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,18,28,.72);backdrop-filter:blur(7px)}
+#authCard{width:min(100%,430px);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 20px 70px #0005}
+#authCard h2{margin:0 0 6px;font-size:22px}#authCard p{color:var(--muted);font-size:13px;margin:0 0 14px}
+#authCard input{display:block;width:100%;margin:9px 0;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+#authActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#authMessage{min-height:20px;margin-top:12px!important;color:var(--accent)!important}
+#cloudStatus{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:12px;color:var(--muted)}
+#cloudStatus button{margin-left:auto;padding:5px 9px;font-size:12px}
+
 </style>
 </head>
 <body>
 <header><h1>JLPT N3 · Study Board</h1><p class="sub">Shin Kanzen Master · drag lessons across lanes as you progress</p></header>
+<div id="authGate" role="dialog" aria-modal="true" aria-labelledby="authTitle"><div id="authCard"><h2 id="authTitle">JLPT N3 · Cloud sync</h2><p>Sign in to keep your Shin Kanzen Master progress and study planner synced across your devices.</p><form id="authForm"><input id="authEmail" type="email" autocomplete="email" placeholder="Email address" required><input id="authPassword" type="password" autocomplete="current-password" placeholder="Password (at least 6 characters)" minlength="6" required><div id="authActions"><button class="pri" type="submit" id="signInBtn">Sign in</button><button type="button" id="signUpBtn">Create account</button></div></form><p id="authMessage" aria-live="polite"></p><p>Your progress is private to your account through Supabase Row Level Security.</p></div></div>
 <main>
+<div id="cloudStatus"><span id="cloudStatusText">Connecting to cloud…</span></div>
 <div class="bar">
 <div class="grp"><input class="search" id="search" type="search" placeholder="Search all lessons…" aria-label="Search lessons"><button id="collapse">Collapse all</button><select id="bgsel" class="search" style="min-width:0" aria-label="Backdrop"><option value="fire">火 Light · Fire festival</option><option value="night">夜 Midnight black</option><option value="indigo">波 Indigo night</option><option value="ai">藍 Deep indigo ink</option><option value="purple">桜 Purple dusk</option><option value="wisteria">藤 Wisteria</option><option value="plum">梅 Plum night</option><option value="crimson">紅 Crimson dusk</option><option value="shu">朱 Vermilion torii</option><option value="forest">学 Deep forest</option></select></div>
 <div class="grp"><button id="export">Export</button><button id="import">Import</button><button id="reset">Reset board</button></div>
@@ -89,8 +101,9 @@ footer{color:var(--muted);font-size:12px;margin-top:10px}
 <section class="plan"><h2>Study planner</h2><div class="tabs" id="tabs"></div><div id="pday"></div><div class="chips" id="pace"></div><details class="rm"><summary>Roadmap · December to July</summary><div id="rmap"></div></details><p class="phint">Each subject shows your next open lesson (in-progress ones first). Ticking a session starts that lesson; press “Lesson complete” when you finish it and the plan moves on.</p></section>
 <div class="total"><div><b id="tdone">0</b> / <span id="ttotal">0</span> lessons complete</div><div class="pw"><i id="tbar"></i></div><div class="meta" id="tdoing" style="color:var(--muted);font-size:13px"></div></div>
 <section id="board"></section>
-<footer>Progress is saved in this browser. Use Export to back it up or move it to another device.</footer>
+<footer id="appFooter">Progress syncs to your Supabase account when signed in. Export is still available as a backup.</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const data = {
 kanji:{title:"Kanji",items:[
@@ -382,6 +395,109 @@ const bgs=$("#bgsel");let bg="fire";try{bg=localStorage.getItem(storageKey+"_bg"
 function setBg(v){if(![...bgs.options].some(o=>o.value==v))v="fire";document.documentElement.dataset.bg=v;bgs.value=v}
 bgs.onchange=()=>{setBg(bgs.value);try{localStorage.setItem(storageKey+"_bg",bgs.value)}catch(e){}};setBg(bg);
 render();
+
+
+/* ---------- Supabase cloud sync ---------- */
+const SUPABASE_URL = "https://wdjrsnkbhsyhpnbtzgkn.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_vzl1Ihy2FbWpcoZNEMAEYw_0YBM1v4Q";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const authGate = document.getElementById("authGate");
+const authForm = document.getElementById("authForm");
+const authMessage = document.getElementById("authMessage");
+const cloudStatusText = document.getElementById("cloudStatusText");
+const cloudStatus = document.getElementById("cloudStatus");
+let cloudUser = null, cloudReady = false, cloudTimer = null, pollTimer = null;
+let lastCloudUpdated = "", localDirty = false;
+function setCloudStatus(message, showLogout=true) {
+  cloudStatusText.textContent = message;
+  let btn = document.getElementById("cloudSignOut");
+  if (showLogout && cloudUser) {
+    if (!btn) { btn=document.createElement("button"); btn.id="cloudSignOut"; btn.textContent="Sign out"; btn.onclick=async()=>{ await supabaseClient.auth.signOut(); }; cloudStatus.appendChild(btn); }
+  } else if (btn) btn.remove();
+}
+function localHasData() {
+  return Object.keys(progress||{}).length>0 || Object.keys(ticks||{}).length>0;
+}
+function scheduleCloudSave() {
+  if (!cloudReady || !cloudUser) return;
+  localDirty = true;
+  setCloudStatus("Changes pending · syncing…");
+  clearTimeout(cloudTimer);
+  cloudTimer=setTimeout(pushCloud,700);
+}
+async function pushCloud() {
+  if (!cloudReady || !cloudUser) return;
+  const payload={user_id:cloudUser.id,progress:progress||{},planner_ticks:ticks||{},updated_at:new Date().toISOString()};
+  const {error}=await supabaseClient.from("jlpt_scheduler").upsert(payload,{onConflict:"user_id"});
+  if(error){setCloudStatus("Cloud save failed: "+error.message);return;}
+  localDirty=false; lastCloudUpdated=payload.updated_at;
+  setCloudStatus("All changes saved to cloud · "+cloudUser.email);
+}
+async function pullCloud(silent=false) {
+  if(!cloudUser || !cloudReady) return;
+  const {data,error}=await supabaseClient.from("jlpt_scheduler").select("progress,planner_ticks,updated_at").eq("user_id",cloudUser.id).maybeSingle();
+  if(error){if(!silent)setCloudStatus("Could not load cloud data: "+error.message);return;}
+  if(data && data.updated_at && data.updated_at>lastCloudUpdated && !localDirty){
+    progress=data.progress||{}; ticks=data.planner_ticks||{};
+    try{localStorage.setItem(storageKey,JSON.stringify(progress));localStorage.setItem(storageKey+"_plan",JSON.stringify(ticks));}catch(e){}
+    lastCloudUpdated=data.updated_at; render();
+    if(!silent)setCloudStatus("Latest progress loaded from cloud · "+cloudUser.email);
+  }
+}
+async function startCloudSession(user) {
+  cloudUser=user; cloudReady=false; authGate.style.display="none";
+  setCloudStatus("Loading your saved progress…");
+  const {data,error}=await supabaseClient.from("jlpt_scheduler").select("progress,planner_ticks,updated_at").eq("user_id",user.id).maybeSingle();
+  if(error){authGate.style.display="flex";authMessage.textContent="Database access error: "+error.message+". Check that the SQL table and RLS policies were created.";cloudUser=null;setCloudStatus("Not connected",false);return;}
+  if(data){
+    progress=data.progress||{}; ticks=data.planner_ticks||{}; lastCloudUpdated=data.updated_at||"";
+    try{localStorage.setItem(storageKey,JSON.stringify(progress));localStorage.setItem(storageKey+"_plan",JSON.stringify(ticks));}catch(e){}
+    render();
+  } else {
+    // First login on the original browser: migrate its existing progress once.
+    const {error:insertError}=await supabaseClient.from("jlpt_scheduler").insert({user_id:user.id,progress:progress||{},planner_ticks:ticks||{},updated_at:new Date().toISOString()});
+    if(insertError){authGate.style.display="flex";authMessage.textContent="Could not initialise your cloud record: "+insertError.message;cloudUser=null;setCloudStatus("Not connected",false);return;}
+  }
+  cloudReady=true; localDirty=false;
+  if(!data) await pullCloud(true);
+  setCloudStatus("All changes saved to cloud · "+user.email);
+  clearInterval(pollTimer); pollTimer=setInterval(()=>pullCloud(true),20000);
+}
+// Keep the existing local cache and add a debounced cloud write to both save paths.
+const originalLocalSave=save;
+save=function(){originalLocalSave();scheduleCloudSave();};
+const originalLocalSaveTicks=saveTicks;
+saveTicks=function(){originalLocalSaveTicks();scheduleCloudSave();};
+authForm.addEventListener("submit",async e=>{
+  e.preventDefault(); authMessage.textContent="Signing in…";
+  const email=document.getElementById("authEmail").value.trim();
+  const password=document.getElementById("authPassword").value;
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+  if(error){authMessage.textContent=error.message;return;}
+  if(data.user) await startCloudSession(data.user);
+});
+document.getElementById("signUpBtn").addEventListener("click",async()=>{
+  authMessage.textContent="Creating your account…";
+  const email=document.getElementById("authEmail").value.trim();
+  const password=document.getElementById("authPassword").value;
+  if(!email || password.length<6){authMessage.textContent="Enter a valid email and a password of at least 6 characters.";return;}
+  const {data,error}=await supabaseClient.auth.signUp({email,password});
+  if(error){authMessage.textContent=error.message;return;}
+  if(data.session && data.user) await startCloudSession(data.user);
+  else authMessage.textContent="Account created. Check your email for the confirmation link, then return here and sign in.";
+});
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+  if(event==="SIGNED_OUT"){cloudUser=null;cloudReady=false;clearInterval(pollTimer);authGate.style.display="flex";authMessage.textContent="You have signed out.";setCloudStatus("Signed out",false);}
+});
+(async()=>{
+  try{const {data,error}=await supabaseClient.auth.getSession();
+    if(error) throw error;
+    if(data.session?.user) await startCloudSession(data.session.user);
+    else {authGate.style.display="flex";setCloudStatus("Sign in to enable cloud sync",false);}
+  }catch(e){authGate.style.display="flex";authMessage.textContent="Connection error: "+e.message;setCloudStatus("Cloud connection unavailable",false);}
+})();
+window.addEventListener("focus",()=>pullCloud(true));
+
 </script>
 </body>
 </html>
