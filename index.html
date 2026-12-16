@@ -85,7 +85,10 @@ footer{color:var(--muted);font-size:12px;margin-top:10px}
 #authActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#authMessage{min-height:20px;margin-top:12px!important;color:var(--accent)!important}
 #cloudStatus{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:12px;color:var(--muted)}
 #cloudStatus button{margin-left:auto;padding:5px 9px;font-size:12px}
-
+.pnav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.pnav button{padding:6px 10px;font-size:13px}.pnav input{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:5px 8px}
+#cal[hidden]{display:none}#cal{margin-bottom:12px}.cm{display:flex;align-items:center;justify-content:space-between;max-width:360px;margin:8px 0 6px}.cm button{padding:3px 10px}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:360px}.cg i{font-style:normal;text-align:center;font-size:11px;color:var(--muted)}
+.cg .c{padding:6px 0;font-size:13px;border-radius:8px}.cg .c.done{background:var(--green);color:var(--onacc);border-color:var(--green)}.cg .c.part{background:var(--amber);color:var(--onacc);border-color:var(--amber)}.cg .c.none{border-color:#d8707a}.cg .c.td{outline:2px solid var(--accent)}.cg .c.sl{box-shadow:0 0 0 2px var(--ink) inset}
 </style>
 </head>
 <body>
@@ -98,7 +101,7 @@ footer{color:var(--muted);font-size:12px;margin-top:10px}
 <div class="grp"><button id="export">Export</button><button id="import">Import</button><button id="reset">Reset board</button></div>
 </div>
 <div class="io" id="io"><p id="iop"></p><textarea id="iot" spellcheck="false"></textarea><div class="grp" style="margin-top:8px"><button class="pri" id="load">Load this progress</button><button id="file">Choose .json file…</button><button id="close">Close</button><input type="file" id="ff" accept="application/json" hidden></div></div>
-<section class="plan"><h2>Study planner</h2><div class="tabs" id="tabs"></div><div id="pday"></div><div class="chips" id="pace"></div><details class="rm"><summary>Roadmap · December to July</summary><div id="rmap"></div></details><p class="phint">Each subject shows your next open lesson (in-progress ones first). Ticking a session starts that lesson; press “Lesson complete” when you finish it and the plan moves on.</p></section>
+<section class="plan"><h2>Study planner</h2><div class="pnav"><button id="pprev" title="Previous week">◀</button><button id="ptoday">Today</button><button id="pnext" title="Next week">▶</button><input type="date" id="pdate" aria-label="Jump to date"><button id="pcal">Calendar</button></div><div id="cal" hidden></div><div class="tabs" id="tabs"></div><div id="pday"></div><div class="chips" id="pace"></div><details class="rm"><summary>Roadmap · December to July</summary><div id="rmap"></div></details><p class="phint">Each subject shows your next open lesson (in-progress ones first). Ticking a session starts that lesson; press “Lesson complete” when you finish it and the plan moves on.</p></section>
 <div class="total"><div><b id="tdone">0</b> / <span id="ttotal">0</span> lessons complete</div><div class="pw"><i id="tbar"></i></div><div class="meta" id="tdoing" style="color:var(--muted);font-size:13px"></div></div>
 <section id="board"></section>
 <footer id="appFooter">Progress syncs to your Supabase account when signed in. Export is still available as a backup.</footer>
@@ -107,188 +110,228 @@ footer{color:var(--muted);font-size:12px;margin-top:10px}
 <script>
 const data = {
 kanji:{title:"Kanji",items:[
-["Part 1 · Single-character words","Unit 1 — Nouns","Kun'yomi vocabulary: nouns"],
-["Part 1 · Single-character words","Unit 2 — Verbs 1","Kun'yomi vocabulary: verbs"],
-["Part 1 · Single-character words","Unit 3 — Verbs 2","Kun'yomi vocabulary: verbs"],
-["Part 1 · Single-character words","Unit 4 — Adjectives and special readings","Adjectives and special readings"],
-["Review","Review Test 1","Review Part 1"],
-["Part 2 · Compound words","Unit 5 — On'yomi","Compound words and On'yomi"],
-["Part 2 · Compound words","Unit 6 — On'yomi and Kun'yomi","Compare readings"],
-["Review","Review Test 2","Review Part 2"],
-["Part 3 · Situational context","Unit 7 — Politics, Economy, Society 1","Kanji in context"],
-["Part 3 · Situational context","Unit 8 — Politics, Economy, Society 2","Kanji in context"],
-["Part 3 · Situational context","Unit 9 — Politics, Economy, Society 3","Kanji in context"],
-["Review","Review Test 3","Review Units 7–9"],
-["Part 3 · Situational context","Unit 10 — Education and Culture 1","Kanji in context"],
-["Part 3 · Situational context","Unit 11 — Education and Culture 2","Kanji in context"],
-["Part 3 · Situational context","Unit 12 — Daily Life 1","Kanji in context"],
-["Part 3 · Situational context","Unit 13 — Daily Life 2","Kanji in context"],
-["Part 3 · Situational context","Unit 14 — Daily Life 3","Kanji in context"],
-["Review","Review Test 4","Review Units 10–14"],
-["Part 3 · Situational context","Unit 15 — Transportation and Travel 1","Kanji in context"],
-["Part 3 · Situational context","Unit 16 — Transportation and Travel 2","Kanji in context"],
-["Review","Review Test 5","Review Units 15–16"],
-["Part 4 · Both readings","Unit 17 — New On'yomi verbs","Readings and vocabulary"],
-["Part 4 · Both readings","Unit 18 — New On'yomi nouns and adjectives","Readings and vocabulary"],
-["Review","Review Test 6","Review Units 17–18"],
-["Part 4 · Both readings","Unit 19 — New kanji with both readings: verbs","Readings and vocabulary"],
-["Part 4 · Both readings","Unit 20 — New kanji with both readings: nouns and adjectives","Readings and vocabulary"],
-["Review","Review Test 7","Review Units 19–20"],
-["Part 5 · Multiple readings","Unit 21 — Multiple Kun'yomi","Multiple readings"],
-["Part 5 · Multiple readings","Unit 22 — Second On'yomi","Multiple readings"],
-["Part 5 · Multiple readings","Unit 23 — Two On'yomi readings","Multiple readings"],
-["Part 5 · Multiple readings","Unit 24 — Three or more readings 1","Multiple readings"],
-["Part 5 · Multiple readings","Unit 25 — Three or more readings 2","Multiple readings"],
-["Practice test","Practice Test 1","Full practice test"],
-["Practice test","Practice Test 2","Full practice test"]
+["Part 1 · Single-character words", "Unit 1 — Nouns", "Kun'yomi vocabulary: nouns", 3],
+["Part 1 · Single-character words", "Unit 2 — Verbs 1", "Kun'yomi vocabulary: verbs", 3],
+["Part 1 · Single-character words", "Okurigana (送り仮名)", "Okurigana rules", 1],
+["Part 1 · Single-character words", "Unit 3 — Verbs 2", "Kun'yomi vocabulary: verbs", 2],
+["Part 1 · Single-character words", "Unit 4 — Adjectives, etc.", "Kun'yomi vocabulary: adjectives", 2],
+["Part 1 · Single-character words", "Special readings — words with special kanji readings", "Words using kanji with special readings", 2],
+["Review", "Review Test 1", "Review Part 1", 3],
+["Part 2 · Compound words", "Unit 5 — On'yomi", "Compound words and On'yomi", 6],
+["Part 2 · Compound words", "Unit 6 — On'yomi and Kun'yomi", "Compare readings", 5],
+["Review", "Review Test 2", "Review Part 2", 4],
+["Part 3 · Situational context", "Unit 7 — Politics, Economy, Society 1", "Kanji in context", 2],
+["Part 3 · Situational context", "Unit 8 — Politics, Economy, Society 2", "Kanji in context", 2],
+["Part 3 · Situational context", "Unit 9 — Politics, Economy, Society 3", "Kanji in context", 2],
+["Review", "Review Test 3", "Review Units 7–9", 2],
+["Part 3 · Situational context", "Unit 10 — Education and Culture 1", "Kanji in context", 2],
+["Part 3 · Situational context", "Unit 11 — Education and Culture 2", "Kanji in context", 2],
+["Part 3 · Situational context", "Unit 12 — Daily Life 1", "Kanji in context", 3],
+["Part 3 · Situational context", "Unit 13 — Daily Life 2", "Kanji in context", 2],
+["Part 3 · Situational context", "Unit 14 — Daily Life 3", "Kanji in context", 3],
+["Review", "Review Test 4", "Review Units 10–14", 2],
+["Part 3 · Situational context", "Unit 15 — Transportation and Travel 1", "Kanji in context", 2],
+["Part 3 · Situational context", "Unit 16 — Transportation and Travel 2", "Kanji in context", 3],
+["Review", "Review Test 5", "Review Units 15–16", 3],
+["Reading rules", "Rules governing readings 1", "Reading rules", 5],
+["Reading rules", "Rules governing readings 2", "Reading rules", 3],
+["Part 4 · Both readings", "Unit 17 — New On'yomi verbs", "Readings and vocabulary", 3],
+["Part 4 · Both readings", "Unit 18 — New On'yomi nouns and adjectives", "Readings and vocabulary", 2],
+["Review", "Review Test 6", "Review Units 17–18", 2],
+["Part 4 · Both readings", "Unit 19 — New kanji with both readings: verbs", "Readings and vocabulary", 3],
+["Part 4 · Both readings", "Unit 20 — New kanji with both readings: nouns and adjectives", "Readings and vocabulary", 2],
+["Review", "Review Test 7", "Review Units 19–20", 4],
+["Part 5 · Multiple readings", "Unit 21 — Multiple Kun'yomi", "Multiple readings", 4],
+["Part 5 · Multiple readings", "Unit 22 — Second On'yomi", "Multiple readings", 2],
+["Part 5 · Multiple readings", "Unit 23 — Two On'yomi readings", "Multiple readings", 2],
+["Part 5 · Multiple readings", "Unit 24 — Three or more readings 1", "Multiple readings", 2],
+["Part 5 · Multiple readings", "Unit 25 — Three or more readings 2", "Multiple readings", 4],
+["Practice test", "Practice Test 1", "Full practice test", 2],
+["Practice test", "Practice Test 2", "Full practice test", 2]
 ]},
 vocab:{title:"Vocabulary",items:[
-["Part 1 · Topics","Lesson 1 — Family, friends and personality","Topic vocabulary"],
-["Part 1 · Topics","Lesson 2 — Socializing and feelings","Topic vocabulary"],
-["Part 1 · Topics","Lesson 3 — Everyday routines","Topic vocabulary"],
-["Part 1 · Topics","Lesson 4 — Diet and food","Topic vocabulary"],
-["Part 1 · Topics","Lesson 5 — Home and housing","Topic vocabulary"],
-["Review","Review 1–5","Consolidate topic vocabulary"],
-["Part 1 · Topics","Lesson 6 — Beauty and health","Topic vocabulary"],
-["Part 1 · Topics","Lesson 7 — Illness and injury","Topic vocabulary"],
-["Part 1 · Topics","Lesson 8 — Sports and arts","Topic vocabulary"],
-["Part 1 · Topics","Lesson 9 — Fashion","Topic vocabulary"],
-["Part 1 · Topics","Lesson 10 — Travel","Topic vocabulary"],
-["Review","Review 6–10","Consolidate topic vocabulary"],
-["Part 1 · Topics","Lesson 11 — School life","Topic vocabulary"],
-["Part 1 · Topics","Lesson 12 — University life","Topic vocabulary"],
-["Part 1 · Topics","Lesson 13 — Business and jobs","Topic vocabulary"],
-["Part 1 · Topics","Lesson 14 — Computers, mail and telephone","Topic vocabulary"],
-["Review","Review 11–14","Consolidate topic vocabulary"],
-["Part 1 · Topics","Lesson 15 — Incidents and accidents","Topic vocabulary"],
-["Part 1 · Topics","Lesson 16 — Politics and economy","Topic vocabulary"],
-["Part 1 · Topics","Lesson 17 — Events and religion","Topic vocabulary"],
-["Part 1 · Topics","Lesson 18 — Seasons, weather and geography","Topic vocabulary"],
-["Part 1 · Topics","Lesson 19 — Plants and animals","Topic vocabulary"],
-["Review","Review 15–19","Consolidate topic vocabulary"],
-["Part 1 · Topics","Lesson 20 — Numbers and quantities","Topic vocabulary"],
-["Part 1 · Topics","Lesson 21 — Time","Topic vocabulary"],
-["Review","Review 20–21","Consolidate topic vocabulary"],
-["Part 2 · Word characteristics","Lesson 1 — Wago verbs","Word type and usage"],
-["Part 2 · Word characteristics","Lesson 2 — Kango verbs","Word type and usage"],
-["Part 2 · Word characteristics","Lesson 3 — Adjectives","Word type and usage"],
-["Part 2 · Word characteristics","Lesson 4 — Adverbs","Word type and usage"],
-["Part 2 · Word characteristics","Lesson 5 — Onomatopoeia","Word type and usage"],
-["Part 2 · Word characteristics","Lesson 6 — Easily confused Kango","Word distinctions"],
-["Part 2 · Word characteristics","Lesson 7 — Synonyms and paraphrasing","Meaning and nuance"],
-["Part 2 · Word characteristics","Lesson 8 — Word formation","Prefixes and suffixes"],
-["Mock test","Mock Test 1","Full practice test"],
-["Mock test","Mock Test 2","Full practice test"]
+["Part 1 · Topics", "Lesson 1 — Family, friends and personality", "Topic vocabulary", 4],
+["Part 1 · Topics", "Lesson 2 — Socializing and feelings", "Topic vocabulary", 4],
+["Part 1 · Topics", "Lesson 3 — Everyday routines", "Topic vocabulary", 4],
+["Part 1 · Topics", "Lesson 4 — Diet and food", "Topic vocabulary", 4],
+["Part 1 · Topics", "Lesson 5 — Home and housing", "Topic vocabulary", 4],
+["Review", "How proficient are you? (Lessons 1–5)", "Consolidate topic vocabulary", 2],
+["Part 1 · Topics", "Lesson 6 — Beauty and health", "Topic vocabulary", 4],
+["Part 1 · Topics", "Lesson 7 — Illness and injury", "Topic vocabulary", 4],
+["Part 1 · Topics", "Lesson 8 — Sports and arts", "Topic vocabulary", 4],
+["Part 1 · Topics", "Lesson 9 — Fashion", "Topic vocabulary", 4],
+["Part 1 · Topics", "Lesson 10 — Travel", "Topic vocabulary", 4],
+["Review", "How proficient are you? (Lessons 6–10)", "Consolidate topic vocabulary", 2],
+["Part 1 · Topics", "Lesson 11 — School life", "Topic vocabulary", 4],
+["Part 1 · Topics", "Lesson 12 — University life", "Topic vocabulary", 4],
+["Part 1 · Topics", "Lesson 13 — Business and jobs", "Topic vocabulary", 4],
+["Part 1 · Topics", "Lesson 14 — Computers, mail and telephone", "Topic vocabulary", 4],
+["Review", "How proficient are you? (Lessons 11–14)", "Consolidate topic vocabulary", 2],
+["Part 1 · Topics", "Lesson 15 — Incidents and accidents", "Topic vocabulary", 4],
+["Part 1 · Topics", "Lesson 16 — Politics and economy", "Topic vocabulary", 4],
+["Part 1 · Topics", "Lesson 17 — Events and religion", "Topic vocabulary", 4],
+["Part 1 · Topics", "Lesson 18 — Seasons, weather and geography", "Topic vocabulary", 4],
+["Part 1 · Topics", "Lesson 19 — Plants and animals", "Topic vocabulary", 4],
+["Review", "How proficient are you? (Lessons 15–19)", "Consolidate topic vocabulary", 2],
+["Part 1 · Topics", "Lesson 20 — Numbers and quantities", "Topic vocabulary", 4],
+["Part 1 · Topics", "Lesson 21 — Time", "Topic vocabulary", 4],
+["Review", "How proficient are you? (Lessons 20–21)", "Consolidate topic vocabulary", 2],
+["Part 2 · Word characteristics", "Lesson 1 — Wago verbs", "Word type and usage", 4],
+["Part 2 · Word characteristics", "Lesson 2 — Kango verbs", "Word type and usage", 4],
+["Part 2 · Word characteristics", "Lesson 3 — Adjectives", "Word type and usage", 4],
+["Part 2 · Word characteristics", "Lesson 4 — Adverbs", "Word type and usage", 4],
+["Part 2 · Word characteristics", "Lesson 5 — Onomatopoeia", "Word type and usage", 4],
+["Part 2 · Word characteristics", "Lesson 6 — Easily confused Kango", "Word distinctions", 4],
+["Part 2 · Word characteristics", "Lesson 7 — Synonyms and paraphrasing", "Meaning and nuance", 4],
+["Part 2 · Word characteristics", "Lesson 8 — Word formation", "Prefixes and suffixes", 5],
+["Mock test", "Mock Test 1", "Full practice test", 3],
+["Mock test", "Mock Test 2", "Full practice test", 3]
 ]},
 grammar:{title:"Grammar",items:[
-["Part 1 · Sentence Grammar 1","Lesson 1 — Time","Grammar patterns"],
-["Part 1 · Sentence Grammar 1","Lesson 2 — Correlation and relationship","Grammar patterns"],
-["Part 1 · Sentence Grammar 1","Lesson 3 — Comparison and degree","Grammar patterns"],
-["Part 1 · Sentence Grammar 1","Lesson 4 — Contrast","Grammar patterns"],
-["Part 1 · Sentence Grammar 1","Lesson 5 — Cause and reason","Grammar patterns"],
-["Part 1 · Sentence Grammar 1","Lesson 6 — Conditionals","Grammar patterns"],
-["Part 1 · Sentence Grammar 1","Lesson 7 — Hearsay and quotation","Grammar patterns"],
-["Part 1 · Sentence Grammar 1","Lesson 8 — Negation and qualification","Grammar patterns"],
-["Part 1 · Sentence Grammar 1","Lesson 9 — Desire and hope","Grammar patterns"],
-["Part 1 · Sentence Grammar 1","Lesson 10 — Advice, command and obligation","Grammar patterns"],
-["Part 1 · Sentence Grammar 1","Lesson 11 — Intention and effort","Grammar patterns"],
-["Part 1 · Sentence Grammar 1","Lesson 12 — Honorifics","Grammar patterns"],
-["Grammar form summaries","A — Multi-function particles","Reference and consolidation"],
-["Grammar form summaries","B — Compound particles","Reference and consolidation"],
-["Grammar form summaries","C — こと and の","Reference and consolidation"],
-["Grammar form summaries","D — よう","Reference and consolidation"],
-["Grammar form summaries","E — わけ","Reference and consolidation"],
-["Grammar form summaries","F — ばかり","Reference and consolidation"],
-["Grammar form summaries","G — する and なる","Reference and consolidation"],
-["Grammar form summaries","H — Special たら・ば・と・なら","Reference and consolidation"],
-["Grammar form summaries","I — Adverbs requiring particular endings","Reference and consolidation"],
-["Grammar form summaries","J — らしい vs ようだ／みたいだ","Reference and consolidation"],
-["Part 2 · Sentence Grammar 2","Lesson 1 — Quotation","Word ordering"],
-["Part 2 · Sentence Grammar 2","Lesson 2 — Noun modification","Word ordering"],
-["Part 2 · Sentence Grammar 2","Lesson 3 — という and といった","Word ordering"],
-["Part 2 · Sentence Grammar 2","Lesson 4 — Fixed patterns","Word ordering"],
-["Part 3 · Text Grammar","Lesson 1 — Matching sentence beginnings and endings","Text-level grammar"],
-["Part 3 · Text Grammar","Lesson 2 — Tense and ている","Text-level grammar"],
-["Part 3 · Text Grammar","Lesson 3 — Transitive and intransitive verbs","Text-level grammar"],
-["Part 3 · Text Grammar","Lesson 4 — てくる and ていく","Text-level grammar"],
-["Part 3 · Text Grammar","Lesson 5 — Passive, causative and causative-passive","Text-level grammar"],
-["Part 3 · Text Grammar","Lesson 6 — てあげる・てもらう・てくれる","Text-level grammar"],
-["Part 3 · Text Grammar","Lesson 7 — Demonstratives こ・そ・あ","Text-level grammar"],
-["Part 3 · Text Grammar","Lesson 8 — は and が","Text-level grammar"],
-["Part 3 · Text Grammar","Lesson 9 — Conjunctions","Text-level grammar"],
-["Part 3 · Text Grammar","Lesson 10 — Register consistency","Text-level grammar"],
-["Mock test","Mock Test 1","Full practice test"],
-["Mock test","Mock Test 2","Full practice test"]
+["Part 1 · Sentence Grammar 1", "Lesson 1 — Time", "Grammar patterns", 2],
+["Part 1 · Sentence Grammar 1", "Lesson 2 — Correlation and relationship", "Grammar patterns", 2],
+["Part 1 · Sentence Grammar 1", "Practice — Lessons 1–2", "Exercises", 2],
+["Part 1 · Sentence Grammar 1", "Lesson 3 — Comparison and degree", "Grammar patterns", 2],
+["Part 1 · Sentence Grammar 1", "Lesson 4 — Contrast", "Grammar patterns", 2],
+["Part 1 · Sentence Grammar 1", "Practice — Lessons 3–4", "Exercises", 2],
+["Part 1 · Sentence Grammar 1", "Review problems — Lessons 1–4", "Consolidation exercises", 2],
+["Part 1 · Sentence Grammar 1", "Lesson 5 — Cause and reason", "Grammar patterns", 2],
+["Part 1 · Sentence Grammar 1", "Lesson 6 — Conditionals", "Grammar patterns", 2],
+["Part 1 · Sentence Grammar 1", "Practice — Lessons 5–6", "Exercises", 2],
+["Part 1 · Sentence Grammar 1", "Lesson 7 — Hearsay and quotation", "Grammar patterns", 2],
+["Part 1 · Sentence Grammar 1", "Lesson 8 — Negation and qualification", "Grammar patterns", 2],
+["Part 1 · Sentence Grammar 1", "Practice — Lessons 7–8", "Exercises", 2],
+["Part 1 · Sentence Grammar 1", "Review problems — Lessons 1–8", "Consolidation exercises", 2],
+["Part 1 · Sentence Grammar 1", "Lesson 9 — Desire and hope", "Grammar patterns", 2],
+["Part 1 · Sentence Grammar 1", "Lesson 10 — Advice, command and obligation", "Grammar patterns", 2],
+["Part 1 · Sentence Grammar 1", "Practice — Lessons 9–10", "Exercises", 2],
+["Part 1 · Sentence Grammar 1", "Lesson 11 — Intention and effort", "Grammar patterns", 2],
+["Part 1 · Sentence Grammar 1", "Lesson 12 — Honorifics", "Grammar patterns", 2],
+["Part 1 · Sentence Grammar 1", "Practice — Lessons 11–12", "Exercises", 2],
+["Part 1 · Sentence Grammar 1", "Review problems — Lessons 1–12", "Consolidation exercises", 2],
+["Grammar form summaries", "A — Multi-function particles", "Reference and consolidation", 4],
+["Grammar form summaries", "B — Compound particles", "Reference and consolidation", 4],
+["Grammar form summaries", "C — こと and の", "Reference and consolidation", 4],
+["Grammar form summaries", "D — よう", "Reference and consolidation", 4],
+["Grammar form summaries", "E — わけ", "Reference and consolidation", 4],
+["Grammar form summaries", "Review problems — A to E", "Consolidation exercises", 2],
+["Grammar form summaries", "F — ばかり", "Reference and consolidation", 4],
+["Grammar form summaries", "G — する and なる", "Reference and consolidation", 4],
+["Grammar form summaries", "H — Special たら・ば・と・なら", "Reference and consolidation", 4],
+["Grammar form summaries", "I — Adverbs requiring particular endings", "Reference and consolidation", 4],
+["Grammar form summaries", "J — Forms that broaden verbs and nouns (らしい vs ようだ／みたいだ)", "Reference and consolidation", 4],
+["Grammar form summaries", "Review problems — A to J", "Consolidation exercises", 4],
+["Part 2 · Sentence Grammar 2", "Lesson 1 — Quotation", "Word ordering", 2],
+["Part 2 · Sentence Grammar 2", "Lesson 2 — Noun modification", "Word ordering", 2],
+["Part 2 · Sentence Grammar 2", "Lesson 3 — という and といった", "Word ordering", 2],
+["Part 2 · Sentence Grammar 2", "Lesson 4 — Fixed patterns", "Word ordering", 2],
+["Part 2 · Sentence Grammar 2", "Review problems — Part 2 Lessons 1–4", "Consolidation exercises", 4],
+["Part 3 · Text Grammar", "Lesson 1 — Matching sentence beginnings and endings", "Text-level grammar", 2],
+["Part 3 · Text Grammar", "Lesson 2 — Tense and ている", "Text-level grammar", 2],
+["Part 3 · Text Grammar", "Review problems — Part 3 Lessons 1–2", "Consolidation exercises", 2],
+["Part 3 · Text Grammar", "Lesson 3 — Transitive and intransitive verbs", "Text-level grammar", 2],
+["Part 3 · Text Grammar", "Lesson 4 — てくる and ていく", "Text-level grammar", 2],
+["Part 3 · Text Grammar", "Review problems — Part 3 Lessons 3–4", "Consolidation exercises", 2],
+["Part 3 · Text Grammar", "Lesson 5 — Passive, causative and causative-passive", "Text-level grammar", 2],
+["Part 3 · Text Grammar", "Lesson 6 — てあげる・てもらう・てくれる", "Text-level grammar", 2],
+["Part 3 · Text Grammar", "Review problems — Part 3 Lessons 5–6", "Consolidation exercises", 2],
+["Part 3 · Text Grammar", "Lesson 7 — Demonstratives こ・そ・あ", "Text-level grammar", 2],
+["Part 3 · Text Grammar", "Lesson 8 — は and が", "Text-level grammar", 2],
+["Part 3 · Text Grammar", "Review problems — Part 3 Lessons 7–8", "Consolidation exercises", 2],
+["Part 3 · Text Grammar", "Lesson 9 — Conjunctions", "Text-level grammar", 2],
+["Part 3 · Text Grammar", "Lesson 10 — Register consistency", "Text-level grammar", 2],
+["Part 3 · Text Grammar", "Review problems — Part 3 Lessons 9–10", "Consolidation exercises", 4],
+["Mock test", "Mock Test 1", "Full practice test", 4],
+["Mock test", "Mock Test 2", "Full practice test", 4]
 ]},
 dokkai:{title:"Reading · Dokkai",items:[
-["Part 1 · Foundations","Written language — Writing styles","Recognize written-language conventions"],
-["Part 1 · Foundations","Written language — Sino-Japanese and native words","Vocabulary and register"],
-["Part 1 · Foundations","Written language — Particle-like expressions","Grammar in context"],
-["Part 1 · Foundations","Written language — Grammar pattern combinations","Grammar in context"],
-["Part 1 · Foundations","Reading speed — Grasp the topic","Reading strategy"],
-["Part 1 · Foundations","Reading speed — Identify subject and object","Sentence structure"],
-["Part 1 · Foundations","Reading speed — Understand long sentences","Sentence structure"],
-["Part 1 · Foundations","Reading speed — Guess unknown words","Context clues"],
-["Part 1 · Foundations","Reading speed — Predict content 1 and 2","Prediction strategy"],
-["Part 1 · Foundations","Reading speed — Demonstratives","Track references"],
-["Part 1 · Foundations","Reading speed — Text structure","Organization and flow"],
-["Part 1 · Foundations","Reading speed — Author's feelings","Tone and intent"],
-["Part 2 · Text types","Private emails","Text-type practice"],
-["Part 2 · Text types","Letters","Text-type practice"],
-["Part 2 · Text types","Memos","Text-type practice"],
-["Part 2 · Text types","Instructions","Text-type practice"],
-["Part 2 · Text types","Opinion pieces","Text-type practice"],
-["Part 2 · Text types","Explanatory texts","Text-type practice"],
-["Part 2 · Text types","Essays","Text-type practice"],
-["Part 3 · Information retrieval","Product advertisements","Find key information"],
-["Part 3 · Information retrieval","Recruitment advertisements","Find key information"],
-["Part 3 · Information retrieval","Pamphlets","Find key information"],
-["Part 3 · Information retrieval","Notices 1","Find key information"],
-["Part 3 · Information retrieval","Notices 2","Find key information"],
-["Part 3 · Information retrieval","Medication instructions","Find key information"],
-["Part 3 · Information retrieval","Graphs","Interpret data"],
-["Part 3 · Information retrieval","Business emails","Find key information"],
-["Part 4 · Exam practice","Short passages","Timed exam practice"],
-["Part 4 · Exam practice","Medium passages","Timed exam practice"],
-["Part 4 · Exam practice","Long passages","Timed exam practice"],
-["Part 4 · Exam practice","Information retrieval","Timed exam practice"],
-["Mock test","Mock Test","Full practice test"]
+["Part 1 · Foundations", "Written language — Writing styles", "Recognize written-language conventions", 5],
+["Part 1 · Foundations", "Written language — Sino-Japanese and native words", "Vocabulary and register", 2],
+["Part 1 · Foundations", "Written language — Particle-like expressions", "Grammar in context", 2],
+["Part 1 · Foundations", "Written language — Grammar pattern combinations", "Grammar in context", 2],
+["Part 1 · Foundations", "Reading speed — Grasp the topic", "Reading strategy", 2],
+["Part 1 · Foundations", "Reading speed — Identify subject and object", "Sentence structure", 2],
+["Part 1 · Foundations", "Reading speed — Understand long sentences", "Sentence structure", 2],
+["Part 1 · Foundations", "Reading speed — Guess unknown words", "Context clues", 2],
+["Part 1 · Foundations", "Reading speed — Predict content 1", "Prediction strategy", 2],
+["Part 1 · Foundations", "Reading speed — Predict content 2", "Prediction strategy", 2],
+["Part 1 · Foundations", "Reading speed — Demonstratives", "Track references", 2],
+["Part 1 · Foundations", "Reading speed — Text structure", "Organization and flow", 2],
+["Part 1 · Foundations", "Reading speed — Author's feelings", "Tone and intent", 2],
+["Part 2 · Text types", "Private emails", "Text-type practice", 4],
+["Part 2 · Text types", "Letters", "Text-type practice", 2],
+["Part 2 · Text types", "Memos", "Text-type practice", 2],
+["Part 2 · Text types", "Instructions", "Text-type practice", 2],
+["Part 2 · Text types", "Opinion pieces", "Text-type practice", 2],
+["Part 2 · Text types", "Explanatory texts", "Text-type practice", 2],
+["Part 2 · Text types", "Essays", "Text-type practice", 5],
+["Part 3 · Information retrieval", "Product advertisements", "Find key information", 2],
+["Part 3 · Information retrieval", "Enrolment advertisements", "Find key information", 2],
+["Part 3 · Information retrieval", "Pamphlets", "Find key information", 2],
+["Part 3 · Information retrieval", "Notices 1", "Find key information", 2],
+["Part 3 · Information retrieval", "Notices 2", "Find key information", 2],
+["Part 3 · Information retrieval", "Medication instructions", "Find key information", 2],
+["Part 3 · Information retrieval", "Graphs", "Interpret data", 2],
+["Part 3 · Information retrieval", "Business emails", "Find key information", 4],
+["Part 4 · Exam practice", "Short passages", "Timed exam practice", 6],
+["Part 4 · Exam practice", "Medium passages — set 1", "Timed exam practice", 6],
+["Part 4 · Exam practice", "Medium passages — set 2", "Timed exam practice", 6],
+["Part 4 · Exam practice", "Medium passages — set 3", "Timed exam practice", 6],
+["Part 4 · Exam practice", "Long passages — set 1", "Timed exam practice", 5],
+["Part 4 · Exam practice", "Long passages — set 2", "Timed exam practice", 5],
+["Part 4 · Exam practice", "Long passages — set 3", "Timed exam practice", 5],
+["Part 4 · Exam practice", "Long passages — set 4", "Timed exam practice", 5],
+["Part 4 · Exam practice", "Information retrieval — set 1", "Timed exam practice", 6],
+["Part 4 · Exam practice", "Information retrieval — set 2", "Timed exam practice", 6],
+["Part 4 · Exam practice", "Information retrieval — set 3", "Timed exam practice", 6],
+["Part 4 · Exam practice", "Information retrieval — set 4", "Timed exam practice", 5],
+["Part 4 · Exam practice", "Information retrieval — set 5", "Timed exam practice", 5],
+["Mock test", "Mock Test", "Full practice test", 1]
 ]},
 choukai:{title:"Listening · Choukai",items:[
-["Introduction","Question types and task orientation","Understand what each question asks"],
-["Section I · Sound","Easily confused sounds","Sound discrimination"],
-["Section I · Sound","Pitch and intonation","Listen for pitch"],
-["Section I · Sound","Similar numbers","Number recognition"],
-["Section I · Sound","Sound changes and contractions","Natural spoken forms"],
-["Section I · Sound","Pitch and vowel/consonant length","Sound discrimination"],
-["Section II · Verbal expressions","Situational descriptions","Identify context"],
-["Section II · Verbal expressions","Permission and requests — expressions","Common expressions"],
-["Section II · Verbal expressions","Permission and requests — verbs","Verb usage"],
-["Section II · Verbal expressions","Reporting problems and offering help","Functional expressions"],
-["Section II · Verbal expressions","Greetings and review","Common expressions"],
-["Section III · Quick response","Who performs the action — honorifics","Speaker and action"],
-["Section III · Quick response","Confusable expressions","Meaning in context"],
-["Section III · Quick response","Conversational expressions and common phrases","Natural responses"],
-["Section III · Quick response","Set responses and indirect replies","Quick-response practice"],
-["Section IV · Task-based","What needs to be done?","Identify the task"],
-["Section IV · Task-based","What should be done first?","Sequence and priority"],
-["Section V · Key point","Words matching answer choices","Listen for key words"],
-["Section V · Key point","Affirmative and negative intent","Identify intent"],
-["Section V · Key point","Additional and follow-up information","Track added details"],
-["Section VI · General outline","Topic and main point","Global understanding"],
-["Section VI · General outline","Introductory and prefacing phrases","Discourse cues"],
-["Section VI · General outline","Discourse patterns, opinions and arguments","Follow the speaker's reasoning"],
-["Mock test","Mock Test","Full practice test"]
+["Introduction", "Question types and task orientation", "Understand what each question asks", 4],
+["Section I · Sound", "Easily confused sounds", "Sound discrimination", 1],
+["Section I · Sound", "Pitch and intonation", "Listen for pitch", 1],
+["Section I · Sound", "Similar numbers", "Number recognition", 1],
+["Section I · Sound", "Sound changes and contractions", "Natural spoken forms", 2],
+["Section I · Sound", "Pitch and vowel/consonant length", "Sound discrimination", 2],
+["Section II · Verbal expressions", "Situational descriptions", "Identify context", 2],
+["Section II · Verbal expressions", "Permission and requests — expressions", "Common expressions", 2],
+["Section II · Verbal expressions", "Permission and requests — verbs", "Verb usage", 2],
+["Section II · Verbal expressions", "Reporting problems and offering help", "Functional expressions", 1],
+["Section II · Verbal expressions", "Greetings", "Common expressions", 1],
+["Section II · Verbal expressions", "Section II — Confirmation questions", "Check your understanding", 1],
+["Section III · Quick response", "Who performs the action — honorifics", "Speaker and action", 2],
+["Section III · Quick response", "Confusable expressions", "Meaning in context", 1],
+["Section III · Quick response", "Conversational expressions and common phrases", "Natural responses", 1],
+["Section III · Quick response", "Set responses and indirect replies", "Quick-response practice", 2],
+["Section III · Quick response", "Section III — Confirmation questions", "Check your understanding", 1],
+["Section IV · Task-based", "What needs to be done? — part 1", "Identify the task", 4],
+["Section IV · Task-based", "What needs to be done? — part 2", "Identify the task", 4],
+["Section IV · Task-based", "What should be done first?", "Sequence and priority", 3],
+["Section IV · Task-based", "Section IV — Confirmation questions", "Check your understanding", 1],
+["Section V · Key point", "Words matching answer choices", "Listen for key words", 3],
+["Section V · Key point", "Affirmative and negative intent — part 1", "Identify intent", 3],
+["Section V · Key point", "Affirmative and negative intent — part 2", "Identify intent", 2],
+["Section V · Key point", "Additional and follow-up information", "Track added details", 3],
+["Section V · Key point", "Section V — Confirmation questions", "Check your understanding", 1],
+["Section VI · General outline", "Topic and main point", "Global understanding", 4],
+["Section VI · General outline", "Introductory and prefacing phrases", "Discourse cues", 3],
+["Section VI · General outline", "Discourse patterns, opinions and arguments", "Follow the speaker's reasoning", 3],
+["Section VI · General outline", "Section VI — Confirmation questions", "Check your understanding", 3],
+["Mock test", "Mock Test", "Full practice test", 1]
 ]}
 };
+const MAP={"kanji": [0, 1, -1, 2, 3, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, -1, -1, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33], "vocab": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35], "grammar": [0, 1, -1, 2, 3, -1, -1, 4, 5, -1, 6, 7, -1, -1, 8, 9, -1, 10, 11, -1, -1, 12, 13, 14, 15, 16, -1, 17, 18, 19, 20, 21, -1, 22, 23, 24, 25, -1, 26, 27, -1, 28, 29, -1, 30, 31, -1, 32, 33, -1, 34, 35, -1, 36, 37], "dokkai": [0, 1, 2, 3, 4, 5, 6, 7, 8, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 28, 28, 29, 29, 29, 29, 30, 30, 30, 30, 30, 31], "choukai": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, -1, 11, 12, 13, 14, -1, 15, 15, 16, -1, 17, 18, 18, 19, -1, 20, 21, 22, -1, 23]};let needsPush=false;
+function migrate(p){const R=/^(kanji|vocab|grammar|dokkai|choukai)_(\d+)$/;if(!Object.keys(p).some(k=>R.test(k)))return p;const o={};for(const k in p)if(!R.test(k))o[k]=p[k];for(const k in p){const m=R.exec(k);if(!m)continue;const b=m[1];MAP[b].forEach((old,j)=>{if(old===+m[2]){const nk=b+"|"+data[b].items[j][1];if(!o[nk])o[nk]=p[k]}})}needsPush=true;return o}
 
 const statuses=["Not started","In progress","Complete"];
 const storageKey="jlptN3StudyBoard_v1";
 const names={kanji:"Kanji",vocab:"Vocabulary",grammar:"Grammar",dokkai:"Reading · Dokkai",choukai:"Listening · Choukai"};
 let progress={},closed={},openNotes=new Set(),drag=null,resetArmed=false;
-try{progress=JSON.parse(localStorage.getItem(storageKey)||"{}")}catch(e){progress={}}
+try{progress=JSON.parse(localStorage.getItem(storageKey)||"{}")}catch(e){progress={}}progress=migrate(progress);
 try{closed=JSON.parse(localStorage.getItem(storageKey+"_closed")||"{}")}catch(e){closed={}}
-const $=s=>document.querySelector(s),key=(b,i)=>b+"_"+i;
+const $=s=>document.querySelector(s),key=(b,i)=>b+"|"+data[b].items[i][1];
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(progress))}catch(e){}}
 function saveClosed(){try{localStorage.setItem(storageKey+"_closed",JSON.stringify(closed))}catch(e){}}
 const stOf=(b,i)=>Math.max(0,statuses.indexOf((progress[key(b,i)]||{}).status));
@@ -321,7 +364,7 @@ function render(){
     c.ondragstart=e=>{drag={b:id,i};c.classList.add("drag");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",k)}catch(x){}};
     c.ondragend=()=>{drag=null;c.classList.remove("drag");document.querySelectorAll(".over").forEach(n=>n.classList.remove("over"))};
     c.innerHTML=`<h3></h3><span class="tag"></span><p class="d"></p>`;
-    c.querySelector("h3").textContent=it[1];c.querySelector(".tag").textContent=it[0];c.querySelector(".d").textContent=it[2];
+    c.querySelector("h3").textContent=it[1];c.querySelector(".tag").textContent=it[0];c.querySelector(".d").textContent=it[2]+(it[3]?" · ~"+it[3]+" pp":"");
     const f=document.createElement("div");f.className="cf";
     if(s>0){const l=document.createElement("button");l.textContent="◀";l.title="Move to "+statuses[s-1];l.onclick=()=>move(id,i,s-1);f.appendChild(l)}
     if(s<2){const r=document.createElement("button");r.textContent="▶";r.title="Move to "+statuses[s+1];r.onclick=()=>move(id,i,s+1);f.appendChild(r)}
@@ -345,57 +388,76 @@ function io(msg,txt,canLoad){$("#iop").textContent=msg;$("#iot").value=txt;$("#l
 $("#export").onclick=()=>io("Copy this text and save it somewhere safe. Paste it into Import to restore.",JSON.stringify({version:1,progress,plan:ticks}),false);
 $("#import").onclick=()=>io("Paste a previously exported progress text below (or choose the .json file), then load it.","",true);
 $("#close").onclick=()=>$("#io").classList.remove("open");
-function loadText(t){try{const o=JSON.parse(t);if(!o.progress||typeof o.progress!=="object")throw 0;progress=o.progress;if(o.plan&&typeof o.plan==="object"){ticks=o.plan;saveTicks()}save();render();$("#iop").textContent="Progress imported ✓"}catch(e){$("#iop").textContent="That doesn’t look like a valid JLPT N3 progress export."}}
+function loadText(t){try{const o=JSON.parse(t);if(!o.progress||typeof o.progress!=="object")throw 0;progress=migrate(o.progress);if(o.plan&&typeof o.plan==="object"){ticks=o.plan;saveTicks()}save();render();$("#iop").textContent="Progress imported ✓"}catch(e){$("#iop").textContent="That doesn’t look like a valid JLPT N3 progress export."}}
 $("#load").onclick=()=>loadText($("#iot").value);
 $("#file").onclick=()=>$("#ff").click();
 $("#ff").onchange=async e=>{const f=e.target.files[0];if(f)loadText(await f.text());e.target.value=""};
 $("#reset").onclick=()=>{const b=$("#reset");if(!resetArmed){resetArmed=true;b.textContent="Click again to erase all";setTimeout(()=>{resetArmed=false;b.textContent="Reset board"},4000)}else{resetArmed=false;progress={};save();render();b.textContent="Reset board"}};
 /* ---------- Planner ---------- */
 const M=(y,m,d)=>new Date(y,m-1,d),D0=M(2026,12,14);
-const ND={kanji:M(2027,4,24),vocab:M(2027,4,30),grammar:M(2027,5,8),dokkai:M(2027,4,17),choukai:M(2027,4,10)};
-const isMock=it=>/^(Mock test|Practice test)$/.test(it[0]),lessons=id=>data[id].items.filter(it=>!isMock(it)).length;
-function expd(id,t){return lessons(id)*Math.min(1,Math.max(0,(t-D0)/(ND[id]-D0)))}
+const ND={kanji:M(2027,4,30),vocab:M(2027,4,30),grammar:M(2027,5,8),dokkai:M(2027,5,8),choukai:M(2027,4,30)};
+const isMock=it=>/^(Mock test|Practice test)$/.test(it[0]),lessons=id=>data[id].items.filter(it=>!isMock(it)).length,lw=id=>data[id].items.reduce((a,it)=>a+(isMock(it)?0:it[3]||1),0),dw=id=>data[id].items.reduce((a,it,i)=>a+(!isMock(it)&&stOf(id,i)==2?it[3]||1:0),0);
+function expd(id,t){return lw(id)*Math.min(1,Math.max(0,(t-D0)/(ND[id]-D0)))}
 const L=(m,b,r)=>({m,b,r}),X=(m,t)=>({m,t});
-const wk={1:[L(35,"kanji"),L(30,"vocab")],2:[L(35,"grammar"),L(25,"choukai")],3:[L(35,"kanji"),L(30,"dokkai")],4:[L(30,"vocab"),L(35,"grammar")],5:[L(30,"dokkai"),L(25,"choukai")]};
+const wk={1:[L(35,"kanji"),L(30,"vocab")],2:[L(40,"grammar"),L(20,"choukai")],3:[L(35,"kanji"),L(30,"dokkai")],4:[L(25,"vocab"),L(40,"grammar")],5:[L(25,"dokkai"),L(20,"choukai"),L(20,"grammar")]};
 
 function planFor(d){const w=d.getDay();
  if(w==0){const r=[X(15,"Optional: relaxed reading or a Bon-Bon Academy story")];if(d.getFullYear()==2026&&d.getMonth()==11&&d.getDate()==13)r.unshift(L(15,"kanji"));return r}
- if(w==6){let best="kanji",bd=1e9;const n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate());Object.keys(data).forEach(id=>{const dn=data[id].items.filter((it,i)=>!isMock(it)&&stOf(id,i)==2).length,df=dn-expd(id,t0);if(df<bd){bd=df;best=id}});return[X(0,"Catch-up day — one lesson from whichever subject is furthest behind"),L(45,best)]}
+ if(w==6){let best="kanji",bd=1e9;const n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate());Object.keys(data).forEach(id=>{const df=(dw(id)-expd(id,t0))/lw(id);if(df<bd){bd=df;best=id}});return[X(0,"Catch-up day — one lesson from whichever subject is furthest behind"),L(45,best)]}
  return wk[w]}
 const nextL=id=>{let a=-1,b=-1,c=-1;data[id].items.forEach((it,i)=>{const s=stOf(id,i);if(s==1&&a<0)a=i;if(s==0){if(!isMock(it)&&b<0)b=i;if(c<0)c=i}});return a>=0?a:b>=0?b:c};
 const lastDone=id=>{let r=-1;data[id].items.forEach((_,i)=>{if(stOf(id,i)==2)r=i});return r};
 const SB={kanji:"Kanji",vocab:"Vocabulary",grammar:"Grammar",dokkai:"Reading",choukai:"Listening"},SC={kanji:"#e0645a",vocab:"#d6a024",grammar:"#4a8fe0",dokkai:"#8a6bd1",choukai:"#2fa58a"};
 const DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],iso=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
-const RM=[["Dec 14 – Jan","Two lessons a week per subject; build the habit"],["Feb","Hold the pace; Saturday absorbs any overflow"],["Mar","Midway check: each subject roughly 60% done"],["Apr","Finish lessons (listening mid-Apr, reading 17 Apr, kanji 24 Apr, vocab 30 Apr)"],["May","Finish grammar by 8 May, then Shin Kanzen mocks and weak areas"],["Jun","Timed mocks and targeted practice"],["Jul","Final revision and exam"]];
+const RM=[["Dec 14 – Jan","Steady weekly rhythm; grammar gets three sessions a week"],["Feb","Hold the pace; Saturday absorbs any overflow"],["Mar","Midway check: each subject roughly 60% done"],["Apr","Finish kanji, vocabulary and listening by 30 Apr"],["May","Finish grammar and reading by 8 May, then mocks and weak areas"],["Jun","Timed mocks and targeted practice"],["Jul","Final revision and exam"]];
 let ticks={},selDay=0;try{ticks=JSON.parse(localStorage.getItem(storageKey+"_plan")||"{}")}catch(e){}
 function saveTicks(){try{localStorage.setItem(storageKey+"_plan",JSON.stringify(ticks))}catch(e){}}
+const sod=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate()),addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+let sel=null,calOpen=false,calM=null;
+function dayStat(d){const pl=planFor(d);let t=0,n=0;pl.forEach((b,j)=>{if(b.m){t++;if(ticks[iso(d)+"_"+j])n++}});return!t?"":n==t?"done":n?"part":"none"}
 function renderPlan(){
- const n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()),days=[...Array(7)].map((_,i)=>new Date(n.getFullYear(),n.getMonth(),n.getDate()+i)),d=days[selDay],pl=planFor(d);
+ const today=sod(new Date()),t0=today;if(!sel)sel=today;const d=sod(sel);if(!calM)calM=new Date(d.getFullYear(),d.getMonth(),1);
+ const mon=addD(d,-((d.getDay()+6)%7)),days=[...Array(7)].map((_,i)=>addD(mon,i)),pl=planFor(d),past=+d<+today,pad=v=>String(v).padStart(2,"0");
  const tabs=$("#tabs");tabs.innerHTML="";
- days.forEach((x,i)=>{const b=document.createElement("button");b.textContent=(i?DN[x.getDay()]:"Today")+" "+x.getDate();b.className=i==selDay?"on":"";b.onclick=()=>{selDay=i;renderPlan()};tabs.appendChild(b)});
+ days.forEach(x=>{const b=document.createElement("button"),st=dayStat(x);b.textContent=(+x==+today?"Today":DN[x.getDay()])+" "+x.getDate()+(st=="done"?" ✓":st=="part"?" ◐":"");b.className=+x==+d?"on":"";b.onclick=()=>{sel=x;calM=null;renderPlan()};tabs.appendChild(b)});
  const mins=pl.reduce((a,b)=>a+b.m,0),box=$("#pday");
- box.innerHTML=`<div class="dt">${d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}<span>${mins?mins+" min":"flexible"}</span></div>`;
+ box.innerHTML=`<div class="dt">${d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}<span>${mins?mins+" min":"flexible"}${past?" · past day":+d>+today?" · upcoming":""}</span></div>`;
  pl.forEach((b,j)=>{
-  const k=iso(d)+"_"+j,el=document.createElement("div");el.className="blk"+(ticks[k]?" done":"");
+  const k=iso(d)+"_"+j,got=ticks[k],el=document.createElement("div");el.className="blk"+(got?" done":"");
   let i=-1,t=b.t||"",s="",sub="";
   if(b.b){const it=data[b.b].items;s=SB[b.b];
-   if(b.r){i=lastDone(b.b);t=i>=0?"Revise: "+it[i][1]:"Revise what you’ve covered so far"}
-   else{i=nextL(b.b);t=i>=0?it[i][1]:"All done here — redo a past test under time and review your mistakes";if(i>=0)sub=it[i][0]}}
+   if(typeof got=="string"){i=it.findIndex(x=>x[1]==got);t=got}
+   else if(past){t=got?"Session done":"Not ticked"}
+   else{i=nextL(b.b);t=i>=0?it[i][1]:"All done here — redo a past test under time and review your mistakes"}
+   if(i>=0)sub=it[i][0]}
   el.innerHTML=`${b.m?'<input type="checkbox">':""}<span class="mn">${b.m?b.m+" min":""}</span><div class="bt">${s?`<span class="bs" style="color:${SC[b.b]}">${s}</span>`:""}<div>${t}</div>${sub?`<small>${sub}</small>`:""}</div>`;
   const cb=el.querySelector("input");
-  if(cb){cb.checked=!!ticks[k];cb.onchange=()=>{if(cb.checked)ticks[k]=1;else delete ticks[k];saveTicks();if(cb.checked&&b.b&&!b.r&&i>=0&&stOf(b.b,i)==0)move(b.b,i,1);else renderPlan()}}
-  if(b.b&&!b.r&&i>=0){const c=document.createElement("button");c.textContent="Lesson complete ✓";c.onclick=()=>move(b.b,i,2);el.appendChild(c)}
+  if(cb){cb.checked=!!got;cb.disabled=+d>+today;cb.onchange=()=>{if(cb.checked)ticks[k]=(b.b&&!past&&i>=0)?data[b.b].items[i][1]:1;else delete ticks[k];saveTicks();if(cb.checked&&b.b&&!past&&i>=0&&stOf(b.b,i)==0)move(b.b,i,1);else renderPlan()}}
+  if(b.b&&!past&&i>=0&&stOf(b.b,i)<2){const c=document.createElement("button");c.textContent="Lesson complete ✓";c.onclick=()=>move(b.b,i,2);el.appendChild(c)}
   box.appendChild(el)});
- $("#pace").innerHTML=Object.keys(data).map(id=>{const tot=lessons(id),dn=data[id].items.filter((it,i)=>!isMock(it)&&stOf(id,i)==2).length;let st="starts 14 Dec";if(t0>=D0){const df=dn-Math.round(expd(id,t0));st=dn>=tot?"first pass done ✓":df>=1?"ahead":df<=-2?"behind":"on track"}return`<span class="chip"><b style="color:${SC[id]}">●</b> ${SB[id]} ${dn}/${tot} · ${st} · due ${ND[id].toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</span>`}).join("");
+ $("#pdate").value=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+ const cal=$("#cal");cal.hidden=!calOpen;$("#pcal").textContent=calOpen?"Hide calendar":"Calendar";
+ if(calOpen){const y=calM.getFullYear(),m=calM.getMonth(),first=new Date(y,m,1),lead=(first.getDay()+6)%7,dim=new Date(y,m+1,0).getDate();
+  let h=`<div class="cm"><button id="cprev">◀</button><b>${first.toLocaleDateString("en-GB",{month:"long",year:"numeric"})}</b><button id="cnext">▶</button></div><div class="cg">`+["M","T","W","T","F","S","S"].map(x=>`<i>${x}</i>`).join("");
+  for(let i=0;i<lead;i++)h+="<u></u>";
+  for(let n=1;n<=dim;n++){const x=new Date(y,m,n),st=dayStat(x);h+=`<button data-d="${+x}" class="c ${st=="none"&&+x>=+today?"":st} ${+x==+today?"td":""} ${+x==+d?"sl":""}">${n}</button>`}
+  cal.innerHTML=h+"</div><p class='phint'>Green = all sessions ticked · amber = some · red outline = none ticked</p>";
+  $("#cprev").onclick=()=>{calM=new Date(y,m-1,1);renderPlan()};$("#cnext").onclick=()=>{calM=new Date(y,m+1,1);renderPlan()};
+  cal.querySelectorAll(".c").forEach(b=>b.onclick=()=>{sel=new Date(+b.dataset.d);renderPlan()})}
+ $("#pace").innerHTML=Object.keys(data).map(id=>{const tot=lessons(id),dn=data[id].items.filter((it,i)=>!isMock(it)&&stOf(id,i)==2).length;let st="starts 14 Dec";if(t0>=D0){const df=(dw(id)-expd(id,t0))/(lw(id)/tot);st=dn>=tot?"first pass done ✓":df>=1?"ahead":df<=-2?"behind":"on track"}return`<span class="chip"><b style="color:${SC[id]}">●</b> ${SB[id]} ${dn}/${tot} · ${st} · due ${ND[id].toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</span>`}).join("");
  const mi=t0<M(2027,2,1)?0:t0.getFullYear()==2027?Math.min(6,t0.getMonth()):6;
  $("#rmap").innerHTML="<table>"+RM.map((r,i)=>`<tr class="${i==mi?"now":""}"><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")+"</table>";
 }
+$("#pprev").onclick=()=>{sel=addD(sod(sel||new Date()),-7);calM=null;renderPlan()};
+$("#pnext").onclick=()=>{sel=addD(sod(sel||new Date()),7);calM=null;renderPlan()};
+$("#ptoday").onclick=()=>{sel=sod(new Date());calM=null;renderPlan()};
+$("#pcal").onclick=()=>{calOpen=!calOpen;renderPlan()};
+$("#pdate").onchange=e=>{if(e.target.value){const[y,m,dd]=e.target.value.split("-").map(Number);sel=new Date(y,m-1,dd);calM=null;renderPlan()}};
 const _r=render;render=function(){_r();renderPlan()};
 const bgs=$("#bgsel");let bg="fire";try{bg=localStorage.getItem(storageKey+"_bg")||"fire"}catch(e){}
 function setBg(v){if(![...bgs.options].some(o=>o.value==v))v="fire";document.documentElement.dataset.bg=v;bgs.value=v}
 bgs.onchange=()=>{setBg(bgs.value);try{localStorage.setItem(storageKey+"_bg",bgs.value)}catch(e){}};setBg(bg);
 render();
-
 
 /* ---------- Supabase cloud sync ---------- */
 const SUPABASE_URL = "https://wdjrsnkbhsyhpnbtzgkn.supabase.co";
@@ -438,7 +500,7 @@ async function pullCloud(silent=false) {
   const {data,error}=await supabaseClient.from("jlpt_scheduler").select("progress,planner_ticks,updated_at").eq("user_id",cloudUser.id).maybeSingle();
   if(error){if(!silent)setCloudStatus("Could not load cloud data: "+error.message);return;}
   if(data && data.updated_at && data.updated_at>lastCloudUpdated && !localDirty){
-    progress=data.progress||{}; ticks=data.planner_ticks||{};
+    progress=migrate(data.progress||{}); ticks=data.planner_ticks||{};
     try{localStorage.setItem(storageKey,JSON.stringify(progress));localStorage.setItem(storageKey+"_plan",JSON.stringify(ticks));}catch(e){}
     lastCloudUpdated=data.updated_at; render();
     if(!silent)setCloudStatus("Latest progress loaded from cloud · "+cloudUser.email);
@@ -450,7 +512,7 @@ async function startCloudSession(user) {
   const {data,error}=await supabaseClient.from("jlpt_scheduler").select("progress,planner_ticks,updated_at").eq("user_id",user.id).maybeSingle();
   if(error){authGate.style.display="flex";authMessage.textContent="Database access error: "+error.message+". Check that the SQL table and RLS policies were created.";cloudUser=null;setCloudStatus("Not connected",false);return;}
   if(data){
-    progress=data.progress||{}; ticks=data.planner_ticks||{}; lastCloudUpdated=data.updated_at||"";
+    progress=migrate(data.progress||{}); ticks=data.planner_ticks||{}; lastCloudUpdated=data.updated_at||"";
     try{localStorage.setItem(storageKey,JSON.stringify(progress));localStorage.setItem(storageKey+"_plan",JSON.stringify(ticks));}catch(e){}
     render();
   } else {
@@ -458,7 +520,7 @@ async function startCloudSession(user) {
     const {error:insertError}=await supabaseClient.from("jlpt_scheduler").insert({user_id:user.id,progress:progress||{},planner_ticks:ticks||{},updated_at:new Date().toISOString()});
     if(insertError){authGate.style.display="flex";authMessage.textContent="Could not initialise your cloud record: "+insertError.message;cloudUser=null;setCloudStatus("Not connected",false);return;}
   }
-  cloudReady=true; localDirty=false;
+  cloudReady=true; localDirty=false; if(needsPush){needsPush=false;scheduleCloudSave()}
   if(!data) await pullCloud(true);
   setCloudStatus("All changes saved to cloud · "+user.email);
   clearInterval(pollTimer); pollTimer=setInterval(()=>pullCloud(true),20000);
